@@ -105,9 +105,9 @@ export default function Ministrante({ uid, aparelho }) {
   return (
     <main className="tela ministrante">
       {cabecalho}
-      {!conectado && <p className="faixa erro">Sem conexão. Use sinal com a mão.</p>}
-      {conectado && !operadorOnline && <p className="faixa alerta">Operador offline</p>}
-      {falha && <p className="faixa erro">{falha}</p>}
+      {!conectado && <p className="faixa faixa-erro">Sem conexão. Use sinal com a mão.</p>}
+      {conectado && !operadorOnline && <p className="faixa faixa-aviso">Operador offline</p>}
+      {falha && <p className="faixa faixa-erro">{falha}</p>}
 
       <nav className="abas" role="tablist">
         {ABAS.map((a) => (

@@ -3,7 +3,7 @@ import {
 } from "firebase/firestore";
 import { auth, db, registrarHoraServidor } from "../firebase.js";
 import { HEARTBEAT_MS } from "../domain/presenca.js";
-import { paraObjeto } from "./util.js";
+import { paraObjeto, ouvirResiliente } from "./util.js";
 
 const uidAtual = () => auth.currentUser?.uid;
 
@@ -39,15 +39,19 @@ export function removerAparelho(uid) {
 }
 
 export function ouvirAparelho(uid, cb, erro) {
+  // pendenteEscrita: a aprovação local ainda não foi confirmada pelo servidor.
   return onSnapshot(
     doc(db, "aparelhos", uid),
-    (s) => cb(s.exists() ? paraObjeto(s) : null),
+    { includeMetadataChanges: true },
+    (s) => cb(s.exists() ? { ...paraObjeto(s), pendenteEscrita: s.metadata.hasPendingWrites } : null),
     (e) => (erro ? erro(e) : cb(null))
   );
 }
 
 export function ouvirAparelhos(cb) {
-  return onSnapshot(collection(db, "aparelhos"), (s) => cb(s.docs.map(paraObjeto)), () => cb([]));
+  return ouvirResiliente((aoErro) =>
+    onSnapshot(collection(db, "aparelhos"), (s) => cb(s.docs.map(paraObjeto)), aoErro)
+  );
 }
 
 /** Presença: grava vistoEm a cada 20 s e calibra o relógio com o do servidor. */

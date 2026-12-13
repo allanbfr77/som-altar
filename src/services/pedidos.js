@@ -4,7 +4,7 @@ import {
 } from "firebase/firestore";
 import { db, agoraServidor } from "../firebase.js";
 import { aplicarToque, chaveAcao, estaExpirado } from "../domain/pedidos.js";
-import { paraObjeto } from "./util.js";
+import { paraObjeto, ouvirResiliente } from "./util.js";
 
 const colPedidos = (sessaoId) => collection(db, "sessoes", sessaoId, "pedidos");
 
@@ -74,12 +74,12 @@ export async function marcarFeito(sessaoId, pedidoId, atualizadoEmVisto) {
 
 export function ouvirPedidosPendentes(sessaoId, cb) {
   const q = query(colPedidos(sessaoId), where("status", "==", "pendente"));
-  return onSnapshot(q, (s) => cb(s.docs.map(paraObjeto)), () => cb([]));
+  return ouvirResiliente((aoErro) => onSnapshot(q, (s) => cb(s.docs.map(paraObjeto)), aoErro));
 }
 
 export function ouvirMeusPedidos(sessaoId, uid, cb) {
   const q = query(colPedidos(sessaoId), where("remetenteUid", "==", uid));
-  return onSnapshot(q, (s) => cb(s.docs.map(paraObjeto)), () => cb([]));
+  return ouvirResiliente((aoErro) => onSnapshot(q, (s) => cb(s.docs.map(paraObjeto)), aoErro));
 }
 
 export async function historico(sessaoId) {

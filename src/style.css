@@ -29,8 +29,8 @@ input, select { font: inherit; color: var(--texto); background: var(--superficie
 .link { background: none; border: none; color: #8fb8ff; padding: 10px 8px; text-decoration: underline; }
 
 .faixa { margin: 0; padding: 12px; border-radius: 10px; font-weight: 700; text-align: center; }
-.faixa.erro { background: var(--erro); color: #fff; }
-.faixa.alerta { background: var(--alerta); color: #111; }
+.faixa-erro { background: var(--erro); color: #fff; }
+.faixa-aviso { background: var(--alerta); color: #111; }
 .aviso { font-size: 20px; color: var(--texto-suave); flex: 1; display: flex; align-items: center; justify-content: center; }
 
 /* abas */

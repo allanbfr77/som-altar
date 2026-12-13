@@ -3,12 +3,14 @@ import {
 } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { FONTES_PADRAO } from "../domain/fontesPadrao.js";
-import { paraObjeto } from "./util.js";
+import { paraObjeto, ouvirResiliente } from "./util.js";
 
 const col = () => collection(db, "fontes");
 
 export function ouvirFontes(cb) {
-  return onSnapshot(query(col(), orderBy("ordem")), (s) => cb(s.docs.map(paraObjeto)), () => cb([]));
+  return ouvirResiliente((aoErro) =>
+    onSnapshot(query(col(), orderBy("ordem")), (s) => cb(s.docs.map(paraObjeto)), aoErro)
+  );
 }
 
 export function salvarFonte({ id, ...dados }) {

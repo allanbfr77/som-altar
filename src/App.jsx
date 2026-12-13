@@ -30,6 +30,7 @@ export default function App() {
   if (aparelho === undefined) return <main className="tela centro">Carregando…</main>;
   if (aparelho === null) return <Entrada />;
   if (!aprovado) return <Aguardando uid={uid} aparelho={aparelho} />;
+  if (aparelho.pendenteEscrita) return <main className="tela centro">Confirmando acesso…</main>;
   if (aparelho.papel === "operador") return <Operador uid={uid} aparelho={aparelho} />;
   return <Ministrante uid={uid} aparelho={aparelho} />;
 }

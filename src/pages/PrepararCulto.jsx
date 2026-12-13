@@ -125,7 +125,7 @@ export default function PrepararCulto({ sessao, fontes, onPronto, onConfig }) {
         </>
       )}
 
-      {aviso && <p className="faixa alerta">{aviso}</p>}
+      {aviso && <p className="faixa faixa-aviso">{aviso}</p>}
       {operador && <p className="ajuda">Mesa de som na escala: {operador}</p>}
 
       <datalist id="nomes-escala">

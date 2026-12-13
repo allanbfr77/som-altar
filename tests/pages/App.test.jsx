@@ -52,6 +52,14 @@ describe("App", () => {
     expect(screen.getByText("Sou o ministrante")).toBeInTheDocument();
   });
 
+  it("aprovação ainda não confirmada pelo servidor não abre a tela", async () => {
+    await montar();
+    emitir({ papel: "operador", nome: "ALAN", status: "aprovado", pendenteEscrita: true });
+    expect(screen.queryByText("TELA OPERADOR")).not.toBeInTheDocument();
+    emitir({ papel: "operador", nome: "ALAN", status: "aprovado", pendenteEscrita: false });
+    expect(screen.getByText("TELA OPERADOR")).toBeInTheDocument();
+  });
+
   it("operador aprovado renderiza Operador", async () => {
     await montar();
     emitir({ papel: "operador", nome: "ALAN", status: "aprovado" });

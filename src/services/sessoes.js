@@ -3,7 +3,7 @@ import {
   updateDoc, where, writeBatch,
 } from "firebase/firestore";
 import { db, agoraServidor } from "../firebase.js";
-import { paraObjeto } from "./util.js";
+import { paraObjeto, ouvirResiliente } from "./util.js";
 
 const col = () => collection(db, "sessoes");
 const UMA_HORA = 3600e3;
@@ -11,15 +11,17 @@ const UMA_HORA = 3600e3;
 /** Sessão ativa e ainda dentro do prazo (null se não houver). */
 export function ouvirSessaoAtiva(cb) {
   const q = query(col(), where("status", "==", "ativa"));
-  return onSnapshot(
-    q,
-    (s) => {
-      const agora = agoraServidor();
-      const validas = s.docs.map(paraObjeto).filter((x) => x.encerraEm > agora);
-      validas.sort((a, b) => b.iniciadaEm - a.iniciadaEm);
-      cb(validas[0] || null);
-    },
-    () => cb(null)
+  return ouvirResiliente((aoErro) =>
+    onSnapshot(
+      q,
+      (s) => {
+        const agora = agoraServidor();
+        const validas = s.docs.map(paraObjeto).filter((x) => x.encerraEm > agora);
+        validas.sort((a, b) => b.iniciadaEm - a.iniciadaEm);
+        cb(validas[0] || null);
+      },
+      aoErro
+    )
   );
 }
 
