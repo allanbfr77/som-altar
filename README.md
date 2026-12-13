@@ -49,7 +49,7 @@ npm run dev
    npx firebase login
    npx firebase deploy --only firestore:rules --project <id-do-projeto>
    ```
-6. Crie o **código de ativação** do primeiro operador. No console do Firestore, crie a coleção `config`, o documento `ativacao` e o campo `codigo` (string), por exemplo `"4821"`. Esse documento nunca é lido pelo app; só as regras o consultam.
+6. Crie o **código de ativação** do primeiro operador. No console do Firestore, crie a coleção `config`, o documento `ativacao` e o campo `codigo` (string), por exemplo `"4821"`. Esse documento nunca é lido pelo app; só as regras o consultam. Depois que o primeiro operador estiver ativo, **apague o documento `config/ativacao`** (ou troque o código): os próximos operadores são aprovados pela tela de Configuração.
 
 ### 2. Liberar a leitura da escala no projeto antigo
 No console do Firebase do **escala-igreja**, em Firestore → Regras, acrescente dentro de `match /databases/{database}/documents { ... }`:
