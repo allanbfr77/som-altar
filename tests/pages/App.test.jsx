@@ -1,0 +1,79 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, act, fireEvent } from "@testing-library/react";
+
+let cbAparelho;
+vi.mock("../../src/firebase.js", () => ({
+  garantirLogin: vi.fn(async () => "u1"),
+  agoraServidor: () => Date.now(),
+}));
+vi.mock("../../src/services/aparelhos.js", () => ({
+  ouvirAparelho: vi.fn((uid, cb) => {
+    cbAparelho = cb;
+    return () => {};
+  }),
+  iniciarHeartbeat: vi.fn(() => () => {}),
+  registrarAparelho: vi.fn(async () => {}),
+  ativarOperador: vi.fn(async () => {}),
+}));
+vi.mock("../../src/pages/Ministrante.jsx", () => ({ default: () => <div>TELA MINISTRANTE</div> }));
+vi.mock("../../src/pages/Operador.jsx", () => ({ default: () => <div>TELA OPERADOR</div> }));
+vi.mock("../../src/hooks/useWakeLock.js", () => ({ useWakeLock: () => {} }));
+
+import App from "../../src/App.jsx";
+import { registrarAparelho, ativarOperador } from "../../src/services/aparelhos.js";
+
+async function montar() {
+  render(<App />);
+  await act(async () => {});
+}
+const emitir = (a) => act(() => cbAparelho(a));
+
+beforeEach(() => vi.clearAllMocks());
+
+describe("App", () => {
+  it("sem aparelho mostra Entrada", async () => {
+    await montar();
+    emitir(null);
+    expect(screen.getByText("Sou o ministrante")).toBeInTheDocument();
+    expect(screen.getByText("Sou o operador")).toBeInTheDocument();
+  });
+
+  it("pendente mostra aguardando aprovação", async () => {
+    await montar();
+    emitir({ papel: "ministrante", nome: "CRIS", status: "pendente" });
+    expect(screen.getByText("Aguardando aprovação do operador")).toBeInTheDocument();
+  });
+
+  it("aparelho removido volta para Entrada", async () => {
+    await montar();
+    emitir({ papel: "ministrante", nome: "CRIS", status: "aprovado" });
+    expect(screen.getByText("TELA MINISTRANTE")).toBeInTheDocument();
+    emitir(null);
+    expect(screen.getByText("Sou o ministrante")).toBeInTheDocument();
+  });
+
+  it("operador aprovado renderiza Operador", async () => {
+    await montar();
+    emitir({ papel: "operador", nome: "ALAN", status: "aprovado" });
+    expect(screen.getByText("TELA OPERADOR")).toBeInTheDocument();
+  });
+
+  it("ministrante se registra com o nome digitado", async () => {
+    await montar();
+    emitir(null);
+    fireEvent.click(screen.getByText("Sou o ministrante"));
+    fireEvent.change(screen.getByLabelText("Seu nome"), { target: { value: "Cris" } });
+    await act(async () => fireEvent.click(screen.getByText("Pedir acesso")));
+    expect(registrarAparelho).toHaveBeenCalledWith({ papel: "ministrante", nome: "Cris" });
+  });
+
+  it("operador ativa com código", async () => {
+    await montar();
+    emitir(null);
+    fireEvent.click(screen.getByText("Sou o operador"));
+    fireEvent.change(screen.getByLabelText("Seu nome"), { target: { value: "Alan" } });
+    fireEvent.change(screen.getByLabelText("Código de ativação (opcional)"), { target: { value: "4321" } });
+    await act(async () => fireEvent.click(screen.getByText("Ativar")));
+    expect(ativarOperador).toHaveBeenCalledWith({ nome: "Alan", codigo: "4321" });
+  });
+});
