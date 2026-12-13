@@ -1,5 +1,5 @@
 import {
-  collection, doc, getDocs, onSnapshot, query, runTransaction, serverTimestamp,
+  Timestamp, collection, doc, getDocs, onSnapshot, query, runTransaction, serverTimestamp,
   setDoc, updateDoc, where,
 } from "firebase/firestore";
 import { db, agoraServidor } from "../firebase.js";
@@ -12,6 +12,18 @@ const colPedidos = (sessaoId) => collection(db, "sessoes", sessaoId, "pedidos");
 // acumulam no mesmo pedido em vez de criar dois (Review Focus 1).
 let fila = Promise.resolve();
 
+// Sem resposta do servidor em 8 s, o toque é dado como falho. Se o SDK
+// entregar a escrita depois, as regras a recusam (enviadoEm > 20 s).
+export const TEMPO_LIMITE_MS = 8000;
+function comLimite(promessa) {
+  let t;
+  const limite = new Promise((_, rej) => {
+    t = setTimeout(() => rej(new Error("tempo-esgotado")), TEMPO_LIMITE_MS);
+  });
+  return Promise.race([promessa, limite]).finally(() => clearTimeout(t));
+}
+const enviadoAgora = () => Timestamp.fromMillis(agoraServidor());
+
 async function processarToque({ sessaoId, toque, remetente, retornoDestino }) {
   const q = query(
     colPedidos(sessaoId),
@@ -21,7 +33,7 @@ async function processarToque({ sessaoId, toque, remetente, retornoDestino }) {
     where("status", "==", "pendente")
   );
   const agora = agoraServidor();
-  const ativos = (await getDocs(q)).docs
+  const ativos = (await comLimite(getDocs(q))).docs
     .map(paraObjeto)
     .filter((p) => !estaExpirado(p, agora))
     .sort((a, b) => b.atualizadoEm - a.atualizadoEm);
@@ -29,7 +41,7 @@ async function processarToque({ sessaoId, toque, remetente, retornoDestino }) {
   const r = aplicarToque(ativo, toque);
 
   if (r.op === "criar") {
-    await setDoc(doc(colPedidos(sessaoId)), {
+    await comLimite(setDoc(doc(colPedidos(sessaoId)), {
       fonteId: toque.fonteId,
       acao: toque.acao,
       sentido: toque.sentido ?? null,
@@ -40,15 +52,16 @@ async function processarToque({ sessaoId, toque, remetente, retornoDestino }) {
       status: "pendente",
       criadoEm: serverTimestamp(),
       atualizadoEm: serverTimestamp(),
-    });
+      enviadoEm: enviadoAgora(),
+    }));
     return "criado";
   }
   const ref = doc(colPedidos(sessaoId), ativo.id);
   if (r.op === "anular") {
-    await updateDoc(ref, { status: "anulado", atualizadoEm: serverTimestamp() });
+    await comLimite(updateDoc(ref, { status: "anulado", atualizadoEm: serverTimestamp(), enviadoEm: enviadoAgora() }));
     return "anulado";
   }
-  await updateDoc(ref, { intensidade: r.intensidade, atualizadoEm: serverTimestamp() });
+  await comLimite(updateDoc(ref, { intensidade: r.intensidade, atualizadoEm: serverTimestamp(), enviadoEm: enviadoAgora() }));
   return "atualizado";
 }
 

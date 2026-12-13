@@ -1,5 +1,5 @@
 import {
-  collection, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc,
+  collection, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch,
 } from "firebase/firestore";
 import { auth, db, registrarHoraServidor } from "../firebase.js";
 import { HEARTBEAT_MS } from "../domain/presenca.js";
@@ -16,16 +16,22 @@ export function registrarAparelho({ papel, nome }) {
   });
 }
 
-/** Primeiro operador: ativado com o código guardado em config/ativacao. */
+/**
+ * Primeiro operador: ativado com o código de config/ativacao. O código vai
+ * para ativacoes/{uid}, que ninguém consegue ler — nunca para o aparelho.
+ */
 export function ativarOperador({ nome, codigo }) {
-  return setDoc(doc(db, "aparelhos", uidAtual()), {
+  const uid = uidAtual();
+  const b = writeBatch(db);
+  b.set(doc(db, "ativacoes", uid), { codigo: String(codigo).trim() });
+  b.set(doc(db, "aparelhos", uid), {
     papel: "operador",
     nome: nome.trim().toUpperCase(),
     status: "aprovado",
-    codigoAtivacao: String(codigo).trim(),
     criadoEm: serverTimestamp(),
     aprovadoEm: serverTimestamp(),
   });
+  return b.commit();
 }
 
 export function aprovarAparelho(uid, nome) {

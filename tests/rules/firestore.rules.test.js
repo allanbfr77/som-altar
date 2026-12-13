@@ -1,24 +1,25 @@
 import { readFileSync } from "node:fs";
-import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   assertFails,
   assertSucceeds,
   initializeTestEnvironment,
 } from "@firebase/rules-unit-testing";
-import { doc, setDoc, getDoc, updateDoc, deleteDoc, Timestamp, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, getDoc, updateDoc, deleteDoc, Timestamp, serverTimestamp, writeBatch } from "firebase/firestore";
 
 let env;
 const SESSAO = "2026-12-13-noite";
 const PED = `sessoes/${SESSAO}/pedidos`;
 
 const pedidoValido = (uid, extra = {}) => ({
+  enviadoEm: Timestamp.now(),
   fonteId: "fio-verde",
   acao: "volume",
   sentido: "+",
   intensidade: 1,
   retornoDestino: null,
   remetenteUid: uid,
-  remetenteNome: "CRIS",
+  remetenteNome: uid === "min2" ? "DANI" : uid === "op" ? "ALAN" : uid === "pend" ? "X" : "CRIS",
   status: "pendente",
   criadoEm: serverTimestamp(),
   atualizadoEm: serverTimestamp(),
@@ -78,15 +79,37 @@ describe("aparelhos", () => {
     await assertFails(setDoc(doc(db("novo"), "aparelhos/novo"), { papel: "ministrante", nome: "Z", status: "aprovado" }));
     await assertFails(setDoc(doc(db("novo"), "aparelhos/novo"), { papel: "operador", nome: "Z", status: "aprovado" }));
   });
-  it("cria operador aprovado com codigoAtivacao correto", async () => {
-    await assertSucceeds(
-      setDoc(doc(db("novo"), "aparelhos/novo"), { papel: "operador", nome: "Z", status: "aprovado", codigoAtivacao: "1234" })
-    );
+  const ativar = (uid, codigo) => {
+    const fs = db(uid);
+    const b = writeBatch(fs);
+    b.set(doc(fs, `ativacoes/${uid}`), { codigo });
+    b.set(doc(fs, `aparelhos/${uid}`), { papel: "operador", nome: "Z", status: "aprovado" });
+    return b.commit();
+  };
+  it("ativa operador com o código correto (ativacoes + aparelho no mesmo lote)", async () => {
+    await assertSucceeds(ativar("novo", "1234"));
   });
   it("código de ativação errado é negado", async () => {
-    await assertFails(
-      setDoc(doc(db("novo"), "aparelhos/novo"), { papel: "operador", nome: "Z", status: "aprovado", codigoAtivacao: "9999" })
-    );
+    await assertFails(ativar("novo", "9999"));
+  });
+  it("operador aprovado sem ativação no mesmo lote é negado", async () => {
+    await assertFails(setDoc(doc(db("novo"), "aparelhos/novo"), { papel: "operador", nome: "Z", status: "aprovado" }));
+  });
+  it("ativações nunca são legíveis e o aparelho não guarda o código", async () => {
+    await ativar("novo", "1234");
+    await assertFails(getDoc(doc(db("novo"), "ativacoes/novo")));
+    await assertFails(getDoc(doc(db("op"), "ativacoes/novo")));
+    const snap = await getDoc(doc(db("min"), "aparelhos/novo"));
+    expect(snap.data().codigoAtivacao).toBeUndefined();
+    await assertFails(setDoc(doc(db("novo"), "aparelhos/novo"), { codigoAtivacao: "1234" }, { merge: true }));
+  });
+  it("ministrante que se apaga não volta como operador, nem com o código", async () => {
+    await assertSucceeds(deleteDoc(doc(db("min"), "aparelhos/min")));
+    await assertSucceeds(ativar("min", "1234")); // só com o código real
+    // o mesmo uid não consegue se reativar depois de removido
+    await env.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), "aparelhos/min")));
+    await assertFails(setDoc(doc(db("min"), "aparelhos/min"), { papel: "operador", nome: "Z", status: "aprovado" }));
+    await assertFails(ativar("min", "1234"));
   });
   it("ninguém lê config", async () => {
     await assertFails(getDoc(doc(db("op"), "config/ativacao")));
@@ -140,6 +163,19 @@ describe("pedidos", () => {
   it("com remetenteUid de outro é negado", async () => {
     await assertFails(setDoc(doc(db("min"), `${PED}/n1`), pedidoValido("min2")));
   });
+  it("pedido enviado há mais de 20 s (entregue atrasado) é negado", async () => {
+    await assertFails(setDoc(doc(db("min"), `${PED}/n1`), pedidoValido("min", { enviadoEm: Timestamp.fromMillis(Date.now() - 60e3) })));
+  });
+  it("timestamps precisam ser do servidor e campos extras são negados", async () => {
+    await assertFails(setDoc(doc(db("min"), `${PED}/n1`), pedidoValido("min", { atualizadoEm: Timestamp.fromMillis(Date.now() + 3600e3) })));
+    await assertFails(setDoc(doc(db("min"), `${PED}/n1`), pedidoValido("min", { extra: 1 })));
+    await assertFails(setDoc(doc(db("min"), `${PED}/n1`), pedidoValido("min", { sentido: "x" })));
+    await assertFails(setDoc(doc(db("min"), `${PED}/n1`), pedidoValido("min", { remetenteNome: "OUTRO" })));
+  });
+  it("atualização atrasada ou com timestamp do cliente é negada", async () => {
+    await assertFails(updateDoc(doc(db("min"), `${PED}/p1`), { intensidade: 2, atualizadoEm: serverTimestamp(), enviadoEm: Timestamp.fromMillis(Date.now() - 60e3) }));
+    await assertFails(updateDoc(doc(db("min"), `${PED}/p1`), { intensidade: 2, atualizadoEm: Timestamp.fromMillis(Date.now() + 3600e3), enviadoEm: Timestamp.now() }));
+  });
   it("intensidade fora de 1..3 é negada", async () => {
     await assertFails(setDoc(doc(db("min"), `${PED}/n1`), pedidoValido("min", { intensidade: 4 })));
   });
@@ -156,8 +192,8 @@ describe("pedidos", () => {
     await assertFails(setDoc(doc(db("min"), `${PED}/n1`), pedidoValido("min")));
   });
   it("ministrante atualiza intensidade/anula pedido próprio pendente", async () => {
-    await assertSucceeds(updateDoc(doc(db("min"), `${PED}/p1`), { intensidade: 2, atualizadoEm: serverTimestamp() }));
-    await assertSucceeds(updateDoc(doc(db("min"), `${PED}/p1`), { status: "anulado", atualizadoEm: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db("min"), `${PED}/p1`), { intensidade: 2, atualizadoEm: serverTimestamp(), enviadoEm: Timestamp.now() }));
+    await assertSucceeds(updateDoc(doc(db("min"), `${PED}/p1`), { status: "anulado", atualizadoEm: serverTimestamp(), enviadoEm: Timestamp.now() }));
   });
   it("ministrante não marca feito nem mexe em pedido alheio", async () => {
     await assertFails(updateDoc(doc(db("min"), `${PED}/p1`), { status: "feito" }));

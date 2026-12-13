@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { registrarAparelho, ativarOperador } from "../services/aparelhos.js";
 
-export default function Entrada() {
+/**
+ * erroGlobal/onErro vêm do App: a ativação com código errado troca a tela
+ * ("Confirmando acesso…") antes de o servidor recusar, desmontando esta tela.
+ */
+export default function Entrada({ erroGlobal = "", onErro = () => {} }) {
   const [papel, setPapel] = useState(null);
   const [nome, setNome] = useState("");
   const [codigo, setCodigo] = useState("");
@@ -12,12 +16,15 @@ export default function Entrada() {
     e.preventDefault();
     if (!nome.trim()) return setErro("Digite seu nome.");
     setErro("");
+    onErro("");
     setEnviando(true);
     try {
       if (papel === "operador" && codigo.trim()) await ativarOperador({ nome: nome.trim(), codigo: codigo.trim() });
       else await registrarAparelho({ papel, nome: nome.trim() });
     } catch {
-      setErro(papel === "operador" && codigo.trim() ? "Código inválido." : "Não foi possível enviar. Verifique a conexão.");
+      const msg = papel === "operador" && codigo.trim() ? "Código inválido." : "Não foi possível enviar. Verifique a conexão.";
+      setErro(msg);
+      onErro(msg);
     } finally {
       setEnviando(false);
     }
@@ -28,6 +35,7 @@ export default function Entrada() {
       <main className="tela entrada">
         <h1>Som do Palco</h1>
         <p className="ajuda">Comunicação entre o ministrante e a mesa de som.</p>
+        {erroGlobal && <p className="erro-texto">{erroGlobal}</p>}
         <button className="botao-grande" onClick={() => setPapel("ministrante")}>Sou o ministrante</button>
         <button className="botao-grande secundario" onClick={() => setPapel("operador")}>Sou o operador</button>
         <details className="ajuda">

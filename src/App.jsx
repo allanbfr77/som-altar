@@ -10,6 +10,7 @@ export default function App() {
   const [uid, setUid] = useState(null);
   const [aparelho, setAparelho] = useState(undefined); // undefined = carregando
   const [erro, setErro] = useState(false);
+  const [erroEntrada, setErroEntrada] = useState("");
 
   useEffect(() => {
     garantirLogin().then(setUid).catch(() => setErro(true));
@@ -28,7 +29,7 @@ export default function App() {
 
   if (erro) return <main className="tela centro">Sem conexão. Abra de novo quando houver internet.</main>;
   if (aparelho === undefined) return <main className="tela centro">Carregando…</main>;
-  if (aparelho === null) return <Entrada />;
+  if (aparelho === null) return <Entrada erroGlobal={erroEntrada} onErro={setErroEntrada} />;
   if (!aprovado) return <Aguardando uid={uid} aparelho={aparelho} />;
   if (aparelho.pendenteEscrita) return <main className="tela centro">Confirmando acesso…</main>;
   if (aparelho.papel === "operador") return <Operador uid={uid} aparelho={aparelho} />;

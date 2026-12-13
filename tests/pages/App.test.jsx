@@ -75,6 +75,22 @@ describe("App", () => {
     expect(registrarAparelho).toHaveBeenCalledWith({ papel: "ministrante", nome: "Cris" });
   });
 
+  it("código errado avisa mesmo depois da tela ter trocado", async () => {
+    await montar();
+    emitir(null);
+    let rejeitar;
+    ativarOperador.mockImplementationOnce(() => new Promise((_, rej) => (rejeitar = rej)));
+    fireEvent.click(screen.getByText("Sou o operador"));
+    fireEvent.change(screen.getByLabelText("Seu nome"), { target: { value: "Alan" } });
+    fireEvent.change(screen.getByLabelText("Código de ativação (opcional)"), { target: { value: "0000" } });
+    await act(async () => fireEvent.click(screen.getByText("Ativar")));
+    emitir({ papel: "operador", nome: "ALAN", status: "aprovado", pendenteEscrita: true });
+    expect(screen.getByText("Confirmando acesso…")).toBeInTheDocument();
+    emitir(null);
+    await act(async () => rejeitar(new Error("permission-denied")));
+    expect(screen.getByText("Código inválido.")).toBeInTheDocument();
+  });
+
   it("operador ativa com código", async () => {
     await montar();
     emitir(null);

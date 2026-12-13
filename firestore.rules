@@ -20,10 +20,21 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Prova de ativação: só pode ser criada com o código certo, junto com o
+    // aparelho de operador, uma única vez por uid. Nunca é legível.
+    match /ativacoes/{uid} {
+      allow read, update, delete: if false;
+      allow create: if logado() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['codigo'])
+        && request.resource.data.codigo
+           == get(/databases/$(database)/documents/config/ativacao).data.codigo;
+    }
+
     match /aparelhos/{uid} {
       allow read: if (logado() && request.auth.uid == uid) || aprovado();
 
       allow create: if logado() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['papel', 'nome', 'status', 'criadoEm', 'aprovadoEm', 'vistoEm'])
         && request.resource.data.papel in ['ministrante', 'operador']
         && request.resource.data.nome is string
         && (
@@ -31,12 +42,18 @@ service cloud.firestore {
           || (
             request.resource.data.papel == 'operador'
             && request.resource.data.status == 'aprovado'
-            && request.resource.data.codigoAtivacao
-               == get(/databases/$(database)/documents/config/ativacao).data.codigo
+            // ativação criada neste mesmo lote (não existia antes)
+            && !exists(/databases/$(database)/documents/ativacoes/$(uid))
+            && existsAfter(/databases/$(database)/documents/ativacoes/$(uid))
           )
         );
 
-      allow update: if operador()
+      allow update: if (
+          operador()
+          && mudou().hasOnly(['status', 'nome', 'aprovadoEm', 'aprovadoPor', 'vistoEm'])
+          && request.resource.data.status in ['pendente', 'aprovado']
+          && request.resource.data.nome is string
+        )
         || (logado() && request.auth.uid == uid && mudou().hasOnly(['vistoEm']));
 
       allow delete: if operador() || (logado() && request.auth.uid == uid);
@@ -57,25 +74,39 @@ service cloud.firestore {
       allow write: if operador();
 
       match /pedidos/{pedidoId} {
+        function d() { return request.resource.data; }
+        // Toque entregue atrasado (fila offline do SDK) é recusado.
+        function recente() {
+          return d().enviadoEm is timestamp
+            && request.time < d().enviadoEm + duration.value(20, 's')
+            && d().enviadoEm < request.time + duration.value(20, 's');
+        }
         allow read: if aprovado();
 
-        allow create: if ministrante() && sessaoAberta()
-          && request.resource.data.remetenteUid == request.auth.uid
-          && request.resource.data.status == 'pendente'
-          && request.resource.data.intensidade is int
-          && request.resource.data.intensidade >= 1
-          && request.resource.data.intensidade <= 3
-          && request.resource.data.acao in ['volume', 'retorno', 'pa', 'microfonia'];
+        allow create: if ministrante() && sessaoAberta() && recente()
+          && d().keys().hasOnly(['fonteId', 'acao', 'sentido', 'intensidade', 'retornoDestino',
+               'remetenteUid', 'remetenteNome', 'status', 'criadoEm', 'atualizadoEm', 'enviadoEm'])
+          && d().fonteId is string
+          && d().remetenteUid == request.auth.uid
+          && d().remetenteNome == aparelho().nome
+          && d().status == 'pendente'
+          && d().criadoEm == request.time
+          && d().atualizadoEm == request.time
+          && d().intensidade is int && d().intensidade >= 1 && d().intensidade <= 3
+          && d().acao in ['volume', 'retorno', 'pa', 'microfonia']
+          && (d().sentido == null || d().sentido in ['+', '-'])
+          && (d().retornoDestino == null || d().retornoDestino in ['pastor', 'musicos']);
 
         // Ministrante: só os próprios pedidos pendentes; acumula ou anula.
         allow update: if (
             ministrante()
             && resource.data.remetenteUid == request.auth.uid
             && resource.data.status == 'pendente'
-            && mudou().hasOnly(['intensidade', 'status', 'atualizadoEm'])
-            && request.resource.data.status in ['pendente', 'anulado']
-            && request.resource.data.intensidade >= 1
-            && request.resource.data.intensidade <= 3
+            && mudou().hasOnly(['intensidade', 'status', 'atualizadoEm', 'enviadoEm'])
+            && recente()
+            && d().atualizadoEm == request.time
+            && d().status in ['pendente', 'anulado']
+            && d().intensidade is int && d().intensidade >= 1 && d().intensidade <= 3
           ) || (
             // Operador: só marca FEITO.
             operador()

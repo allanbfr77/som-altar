@@ -91,9 +91,9 @@ export default function Operador({ uid, aparelho }) {
   async function feito(p) {
     setEscolha(null);
     try {
-      await marcarFeito(sessao.id, p.id, p.atualizadoEm);
+      return await marcarFeito(sessao.id, p.id, p.atualizadoEm);
     } catch {
-      /* sem conexão: o cartão continua aceso */
+      return false; // sem conexão: o cartão continua aceso
     }
   }
 
@@ -175,10 +175,15 @@ export default function Operador({ uid, aparelho }) {
         <AlertaTela
           tipo={alerta.tipo}
           texto={alerta.texto}
-          onToque={() => {
+          onToque={async () => {
             const p = alerta.pedido;
             setAlerta(null);
-            if (p) feito(p);
+            if (!p) return;
+            if (!(await feito(p))) {
+              // Não confirmou (pedido mudou ou sem conexão): volta o alerta.
+              const atual = pedidos.find((x) => x.id === p.id) || p;
+              setAlerta({ tipo: "microfonia", texto: "MICROFONIA", pedido: atual });
+            }
           }}
         />
       )}

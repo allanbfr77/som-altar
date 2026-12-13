@@ -129,6 +129,14 @@ describe("Operador", () => {
     expect(screen.queryByTestId("alerta")).not.toBeInTheDocument();
   });
 
+  it("microfonia não confirmada no servidor mantém o alerta", async () => {
+    marcarFeito.mockResolvedValueOnce(false);
+    montar();
+    act(() => cbs.pedidos([ped("m1", { fonteId: "geral", acao: "microfonia", sentido: null, retornoDestino: null })]));
+    await act(async () => fireEvent.click(screen.getByTestId("alerta")));
+    expect(screen.getByTestId("alerta")).toHaveClass("microfonia");
+  });
+
   it("pedido com 130 s aparece como expirado; com 185 s some", () => {
     montar();
     act(() => cbs.pedidos([ped("p1", { atualizadoEm: Date.now() - 130e3, criadoEm: Date.now() - 130e3 })]));
