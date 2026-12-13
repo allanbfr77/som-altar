@@ -25,6 +25,7 @@ vi.mock("../../src/pages/Configuracao.jsx", () => ({ default: () => <div>TELA CO
 
 import Operador from "../../src/pages/Operador.jsx";
 import { marcarFeito } from "../../src/services/pedidos.js";
+import { semearFontesSeVazio } from "../../src/services/fontes.js";
 
 const SESSAO = {
   id: "s1",
@@ -64,6 +65,13 @@ describe("Operador", () => {
       cbs.aparelhos([]);
     });
     expect(screen.getByText("TELA PREPARAR")).toBeInTheDocument();
+  });
+
+  it("lista de fontes vazia dispara a criação das fontes padrão", () => {
+    render(<Operador uid="op" aparelho={{ nome: "ALAN" }} />);
+    expect(semearFontesSeVazio).not.toHaveBeenCalled();
+    act(() => cbs.fontes([]));
+    expect(semearFontesSeVazio).toHaveBeenCalledTimes(1);
   });
 
   it("mostra o mapa com as fontes apagadas", () => {
@@ -140,6 +148,12 @@ describe("Operador", () => {
     );
     expect(cartao("ROSE")).toHaveClass("mais-antigo");
     expect(cartao("TECLADO")).not.toHaveClass("mais-antigo");
+  });
+
+  it("aparelho aguardando aprovação aparece no botão Configuração", () => {
+    montar();
+    act(() => cbs.aparelhos([{ id: "x", papel: "ministrante", status: "pendente", nome: "DANY" }]));
+    expect(screen.getByRole("button", { name: "Configuração (1 aguardando)" })).toBeInTheDocument();
   });
 
   it("botões abrem Preparar culto e Configuração", () => {

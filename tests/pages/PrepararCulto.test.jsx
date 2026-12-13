@@ -75,6 +75,12 @@ describe("PrepararCulto", () => {
     expect(onPronto).toHaveBeenCalled();
   });
 
+  it("sessão sem microfone do ministrante usa o da vaga MINISTRANTE", async () => {
+    await montar({ sessao: { id: "2026-12-13-noite", atribuicoes: { "sf-verde": "CRIS" }, ministranteFonteId: null } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Atualizar culto" })));
+    expect(iniciarSessao.mock.calls[0][0].ministranteFonteId).toBe("sf-verde");
+  });
+
   it("culto já ativo começa com as atribuições da sessão", async () => {
     await montar({
       sessao: { id: "2026-12-13-noite", atribuicoes: { "sf-verde": "MIRIAN" }, ministranteFonteId: "sf-verde" },

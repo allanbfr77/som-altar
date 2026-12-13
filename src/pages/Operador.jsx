@@ -18,7 +18,7 @@ const PISCA_MS = 3000;
 
 export default function Operador({ uid, aparelho }) {
   const [sessao, setSessao] = useState(undefined);
-  const [fontes, setFontes] = useState([]);
+  const [fontes, setFontes] = useState(null); // null = ainda não carregou
   const [aparelhos, setAparelhos] = useState([]);
   const [pedidos, setPedidos] = useState([]);
   const [tela, setTela] = useState("palco");
@@ -31,9 +31,10 @@ export default function Operador({ uid, aparelho }) {
   const agora = useAgora(1000);
   useWakeLock(true);
 
+  // Primeira vez: cria as fontes padrão quando a lista chega vazia.
   useEffect(() => {
-    semearFontesSeVazio().catch(() => {});
-  }, []);
+    if (fontes && fontes.length === 0) semearFontesSeVazio().catch(() => {});
+  }, [fontes]);
   useEffect(() => ouvirSessaoAtiva(setSessao), []);
   useEffect(() => ouvirFontes(setFontes), []);
   useEffect(() => ouvirAparelhos(setAparelhos), []);
@@ -82,6 +83,7 @@ export default function Operador({ uid, aparelho }) {
     return ativos.reduce((a, b) => (b.criadoEm < a.criadoEm ? b : a));
   }, [visiveis, agora]);
 
+  const pendentes = aparelhos.filter((a) => a.status === "pendente").length;
   const ministranteOnline = aparelhos.some(
     (a) => a.papel === "ministrante" && a.status === "aprovado" && estaOnline(a.vistoEm, agora)
   );
@@ -102,7 +104,7 @@ export default function Operador({ uid, aparelho }) {
     setEscolha(daFonte);
   }
 
-  if (sessao === undefined) return <main className="tela centro">Carregando…</main>;
+  if (sessao === undefined || !fontes) return <main className="tela centro">Carregando…</main>;
   if (tela === "config") {
     return <Configuracao uid={uid} sessao={sessao} fontes={fontes} aparelhos={aparelhos} onVoltar={() => setTela("palco")} />;
   }
@@ -148,7 +150,9 @@ export default function Operador({ uid, aparelho }) {
         <span className="culto">{sessao.nomeCulto}</span>
         <div className="topo-acoes">
           <button type="button" className="link" onClick={() => setTela("preparar")}>Culto</button>
-          <button type="button" className="link" onClick={() => setTela("config")}>Configuração</button>
+          <button type="button" className={`link ${pendentes ? "destaque-link" : ""}`} onClick={() => setTela("config")}>
+            {pendentes ? `Configuração (${pendentes} aguardando)` : "Configuração"}
+          </button>
         </div>
       </header>
 

@@ -12,7 +12,7 @@ export default function CartaoFonte({ fonte, titulo, subtitulo, destaque, linhas
       disabled={disabled}
     >
       <span className="cartao-titulo">
-        {titulo}
+        {String(titulo).replace(/\//g, "/\u200b")}
         {destaque ? " ★" : ""}
       </span>
       {subtitulo && <span className="cartao-sub">{subtitulo}</span>}

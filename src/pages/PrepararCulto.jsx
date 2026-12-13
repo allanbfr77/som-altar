@@ -85,7 +85,7 @@ export default function PrepararCulto({ sessao, fontes, onPronto, onConfig }) {
         const v = (atrib[f.id] || "").trim();
         atribuicoes[f.id] = v ? v.toUpperCase().replace(/^PASTOR$/, "Pastor") : null;
       }
-      await iniciarSessao({ culto, atribuicoes, ministranteFonteId });
+      await iniciarSessao({ culto, atribuicoes, ministranteFonteId: fonteMinistrante });
       onPronto?.();
     } catch {
       setErro("Não foi possível iniciar. Verifique a conexão.");
@@ -97,6 +97,8 @@ export default function PrepararCulto({ sessao, fontes, onPronto, onConfig }) {
   const nomesEscala = [...new Set(escala.filter((e) => e.funcao !== "MESA DE SOM").map((e) => e.pessoaNome))];
   const operador = operadorDaEscala(escala);
   const ativoMesmo = sessao?.id && sessao.id === cultoId;
+  const fonteMinistrante =
+    ministranteFonteId || vozes.find((f) => f.vagaEscala === "MINISTRANTE")?.id || vozes[0]?.id || null;
 
   return (
     <main className="tela preparar">
@@ -153,7 +155,7 @@ export default function PrepararCulto({ sessao, fontes, onPronto, onConfig }) {
 
       <label className="formulario">
         <span>Microfone do ministrante</span>
-        <select value={ministranteFonteId || ""} onChange={(e) => setMinistranteFonteId(e.target.value)} aria-label="Microfone do ministrante">
+        <select value={fonteMinistrante || ""} onChange={(e) => setMinistranteFonteId(e.target.value)} aria-label="Microfone do ministrante">
           {vozes.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
         </select>
       </label>

@@ -26,6 +26,7 @@ input, select { font: inherit; color: var(--texto); background: var(--superficie
 .indicadores .erro { color: var(--erro); font-weight: 700; }
 .culto { color: var(--texto-suave); }
 .topo-acoes { display: flex; gap: 4px; }
+.destaque-link { color: #111 !important; background: var(--alerta) !important; border-radius: 8px; font-weight: 800; text-decoration: none !important; }
 .link { background: none; border: none; color: #8fb8ff; padding: 10px 8px; text-decoration: underline; }
 
 .faixa { margin: 0; padding: 12px; border-radius: 10px; font-weight: 700; text-align: center; }
@@ -45,6 +46,7 @@ input, select { font: inherit; color: var(--texto); background: var(--superficie
   min-height: 84px; padding: 10px 6px; border: none; border-radius: 16px;
   background: var(--cor); color: #111; text-align: center;
   transition: opacity .2s, transform .1s;
+  min-width: 0; overflow-wrap: break-word;
 }
 .cartao:active:not(:disabled) { transform: scale(.97); }
 .cartao:disabled { filter: grayscale(1); opacity: .4; }
@@ -74,7 +76,7 @@ input, select { font: inherit; color: var(--texto); background: var(--superficie
 /* operador: mapa do palco (nome >= 24px) */
 .mapa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .cartao.operador { min-height: 110px; }
-.cartao.operador .cartao-titulo { font-size: 26px; }
+.cartao.operador .cartao-titulo { font-size: clamp(16px, 4.8vw, 28px); }
 .cartao.operador .cartao-linha.pedido { font-size: 18px; }
 .cartao.operador .cartao-linha.tempo { font-size: 12px; background: none; color: #111; font-weight: 700; }
 .cartao.operador.apagado { opacity: .28; }
