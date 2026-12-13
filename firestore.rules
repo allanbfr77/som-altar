@@ -1,0 +1,91 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+    function aparelho() {
+      return get(/databases/$(database)/documents/aparelhos/$(request.auth.uid)).data;
+    }
+    function existeAparelho() {
+      return logado() && exists(/databases/$(database)/documents/aparelhos/$(request.auth.uid));
+    }
+    function aprovado() { return existeAparelho() && aparelho().status == 'aprovado'; }
+    function operador() { return aprovado() && aparelho().papel == 'operador'; }
+    function ministrante() { return aprovado() && aparelho().papel == 'ministrante'; }
+    function mudou() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // Código de ativação do primeiro operador: nunca exposto ao cliente.
+    match /config/{id} {
+      allow read, write: if false;
+    }
+
+    match /aparelhos/{uid} {
+      allow read: if (logado() && request.auth.uid == uid) || aprovado();
+
+      allow create: if logado() && request.auth.uid == uid
+        && request.resource.data.papel in ['ministrante', 'operador']
+        && request.resource.data.nome is string
+        && (
+          request.resource.data.status == 'pendente'
+          || (
+            request.resource.data.papel == 'operador'
+            && request.resource.data.status == 'aprovado'
+            && request.resource.data.codigoAtivacao
+               == get(/databases/$(database)/documents/config/ativacao).data.codigo
+          )
+        );
+
+      allow update: if operador()
+        || (logado() && request.auth.uid == uid && mudou().hasOnly(['vistoEm']));
+
+      allow delete: if operador() || (logado() && request.auth.uid == uid);
+    }
+
+    match /fontes/{id} {
+      allow read: if aprovado();
+      allow write: if operador();
+    }
+
+    match /sessoes/{sessaoId} {
+      function sessao() { return get(/databases/$(database)/documents/sessoes/$(sessaoId)).data; }
+      function sessaoAberta() {
+        return sessao().status == 'ativa' && request.time < sessao().encerraEm;
+      }
+
+      allow read: if aprovado();
+      allow write: if operador();
+
+      match /pedidos/{pedidoId} {
+        allow read: if aprovado();
+
+        allow create: if ministrante() && sessaoAberta()
+          && request.resource.data.remetenteUid == request.auth.uid
+          && request.resource.data.status == 'pendente'
+          && request.resource.data.intensidade is int
+          && request.resource.data.intensidade >= 1
+          && request.resource.data.intensidade <= 3
+          && request.resource.data.acao in ['volume', 'retorno', 'pa', 'microfonia'];
+
+        // Ministrante: só os próprios pedidos pendentes; acumula ou anula.
+        allow update: if (
+            ministrante()
+            && resource.data.remetenteUid == request.auth.uid
+            && resource.data.status == 'pendente'
+            && mudou().hasOnly(['intensidade', 'status', 'atualizadoEm'])
+            && request.resource.data.status in ['pendente', 'anulado']
+            && request.resource.data.intensidade >= 1
+            && request.resource.data.intensidade <= 3
+          ) || (
+            // Operador: só marca FEITO.
+            operador()
+            && resource.data.status == 'pendente'
+            && mudou().hasOnly(['status', 'feitoEm'])
+            && request.resource.data.status == 'feito'
+          );
+
+        allow delete: if false;
+      }
+    }
+  }
+}
