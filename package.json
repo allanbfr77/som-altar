@@ -1,0 +1,30 @@
+{
+  "name": "som-palco",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run tests/domain tests/pages",
+    "test:emu": "firebase emulators:exec --only firestore,auth --project demo-som-palco \"vitest run tests/rules tests/services\"",
+    "test:all": "npm test && npm run test:emu"
+  },
+  "dependencies": {
+    "firebase": "^13.5.0",
+    "lucide-react": "^1.91.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "^6.3.1",
+    "firebase-tools": "^15.39.0",
+    "jsdom": "^31.3.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
