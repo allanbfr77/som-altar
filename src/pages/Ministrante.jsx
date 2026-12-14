@@ -10,6 +10,7 @@ import { estaExpirado, deveSumir, rotuloPedido } from "../domain/pedidos.js";
 import { estaOnline } from "../domain/presenca.js";
 import CartaoFonte from "../components/CartaoFonte.jsx";
 import PainelAcoes, { ACOES_PA } from "../components/PainelAcoes.jsx";
+import BotaoSair from "../components/BotaoSair.jsx";
 import Indicadores from "../components/Indicadores.jsx";
 
 const PAINEL_ABERTO_MS = 5000;
@@ -86,6 +87,7 @@ export default function Ministrante({ uid, aparelho }) {
     <header className="topo">
       <Indicadores conectado={conectado} outroOnline={operadorOnline} outroRotulo="Operador" />
       {sessao && <span className="culto">{sessao.nomeCulto}</span>}
+      <div className="topo-acoes"><BotaoSair uid={uid} /></div>
     </header>
   );
 

@@ -13,6 +13,7 @@ vi.mock("../../src/services/fontes.js", () => ({
 }));
 vi.mock("../../src/services/aparelhos.js", () => ({
   ouvirAparelhos: vi.fn((cb) => ((cbs.aparelhos = cb), () => {})),
+  sairDoAparelho: vi.fn(async () => {}),
 }));
 vi.mock("../../src/services/pedidos.js", () => ({
   ouvirMeusPedidos: vi.fn((s, u, cb) => ((cbs.pedidos = cb), () => {})),

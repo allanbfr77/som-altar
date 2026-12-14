@@ -2,8 +2,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
 import { doc, setDoc, getDoc } from "firebase/firestore";
-import { garantirLogin } from "../../src/firebase.js";
-import { registrarAparelho, ativarOperador } from "../../src/services/aparelhos.js";
+import { auth, garantirLogin } from "../../src/firebase.js";
+import { registrarAparelho, ativarOperador, sairDoAparelho } from "../../src/services/aparelhos.js";
 import { semearFontesSeVazio } from "../../src/services/fontes.js";
 import { iniciarSessao, ultimaSessao } from "../../src/services/sessoes.js";
 
@@ -63,5 +63,17 @@ describe("fontes e sessões (operador)", () => {
     expect(s).toMatchObject({ status: "ativa", atribuicoes: { "sf-verde": "CRIS" } });
     expect(s.encerraEm.toMillis()).toBeGreaterThan(Date.now() + 2 * 3600e3 - 5000);
     expect((await ultimaSessao()).id).toBe("2026-12-13-noite");
+  });
+});
+
+describe("sair", () => {
+  it("apaga o aparelho e encerra a sessão anônima", async () => {
+    await registrarAparelho({ papel: "ministrante", nome: "CRIS" });
+    const antigo = uid;
+    await sairDoAparelho(antigo);
+    expect(await ler(`aparelhos/${antigo}`)).toBeUndefined();
+    expect(auth.currentUser).toBeNull();
+    uid = await garantirLogin(); // novo uid anônimo, como no reload do app
+    expect(uid).not.toBe(antigo);
   });
 });

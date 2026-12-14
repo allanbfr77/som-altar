@@ -1,6 +1,7 @@
 import {
   collection, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch,
 } from "firebase/firestore";
+import { signOut } from "firebase/auth";
 import { auth, db, registrarHoraServidor } from "../firebase.js";
 import { HEARTBEAT_MS } from "../domain/presenca.js";
 import { paraObjeto, ouvirResiliente } from "./util.js";
@@ -77,4 +78,21 @@ export function iniciarHeartbeat(uid) {
   bater();
   const id = setInterval(bater, HEARTBEAT_MS);
   return () => clearInterval(id);
+}
+
+/**
+ * Sair: apaga o doc do aparelho (as regras já permitem ao dono; evita deixar
+ * um aparelho aprovado órfão na lista do operador) e encerra a sessão anônima.
+ * Se o apagamento falhar (offline), sai mesmo assim: o operador pode remover.
+ */
+export async function sairDoAparelho(uid, esperaMs = 4000) {
+  try {
+    await Promise.race([
+      deleteDoc(doc(db, "aparelhos", uid)),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("tempo")), esperaMs)),
+    ]);
+  } catch {
+    /* segue para o signOut */
+  }
+  await signOut(auth);
 }

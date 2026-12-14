@@ -3,6 +3,7 @@ import { aprovarAparelho, removerAparelho } from "../services/aparelhos.js";
 import { salvarFonte, removerFonte } from "../services/fontes.js";
 import { ultimaSessao, encerrarSessao } from "../services/sessoes.js";
 import { historico } from "../services/pedidos.js";
+import BotaoSair from "../components/BotaoSair.jsx";
 import { rotuloPedido } from "../domain/pedidos.js";
 
 const ABAS = ["Aparelhos", "Microfones", "Instrumentos", "Ordem", "Histórico"];
@@ -184,6 +185,7 @@ export default function Configuracao({ uid, sessao, fontes, aparelhos, onVoltar 
         <div className="topo-acoes">
           {sessao && <button type="button" className="link" onClick={() => setEncerrar(true)}>Encerrar culto</button>}
           <button type="button" className="link" onClick={onVoltar}>Voltar</button>
+          <BotaoSair uid={uid} />
         </div>
       </header>
 

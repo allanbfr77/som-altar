@@ -6,6 +6,7 @@ vi.mock("../../src/firebase.js", () => ({ agoraServidor: () => Date.now() }));
 vi.mock("../../src/services/aparelhos.js", () => ({
   aprovarAparelho: vi.fn(async () => {}),
   removerAparelho: vi.fn(async () => {}),
+  sairDoAparelho: vi.fn(async () => {}),
 }));
 vi.mock("../../src/services/fontes.js", () => ({
   salvarFonte: vi.fn(async () => {}),
