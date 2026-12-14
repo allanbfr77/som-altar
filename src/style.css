@@ -196,6 +196,17 @@ input:focus, select:focus { outline: none; border-color: var(--texto); box-shado
 @media (hover: hover) { .botao-acao:hover:not(:disabled) { border-color: var(--borda-forte); transform: translateY(-1px); } }
 @keyframes sobe { from { opacity: 0; transform: translate(-50%, 24px); } }
 
+/* ---------- aviso "comando enviado" (some sozinho) ---------- */
+.toast-enviado {
+  position: fixed; z-index: 11; left: 50%; transform: translateX(-50%); width: min(calc(100% - 2 * var(--pad)), var(--larg));
+  bottom: calc(24px + var(--barra) + 12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px; border-radius: var(--raio); background: var(--texto); color: #0a0a0a; animation: toast 2.5s ease both;
+}
+.toast-check { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #0a0a0a; color: var(--ok); font-size: 18px; font-weight: 700; }
+.toast-enviado b { display: block; font-family: var(--display); font-size: 20px; font-weight: 700; text-transform: uppercase; line-height: 1.1; transform: translateZ(0); }
+.toast-enviado small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+@keyframes toast { 0% { opacity: 0; transform: translate(-50%, 16px); } 10%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
+
 /* ---------- aba Geral ---------- */
 .geral { display: flex; flex-direction: column; gap: 18px; }
 .geral .botao-microfonia {
@@ -298,7 +309,8 @@ details.ajuda { padding: 4px 2px; } details.ajuda summary { min-height: 44px; di
   .ministrante > .abas button { min-height: 44px; }
   .ministrante { padding-bottom: calc(52px + 24px + env(safe-area-inset-bottom)); }
   .ministrante:has(.painel) { padding-bottom: calc(52px + 24px + 170px + env(safe-area-inset-bottom)); }
-  .ministrante > .painel { bottom: calc(10px + 52px + 8px + env(safe-area-inset-bottom)); padding: 10px 12px; }
+  .ministrante > .painel, .toast-enviado { bottom: calc(10px + 52px + 8px + env(safe-area-inset-bottom)); }
+  .ministrante > .painel { padding: 10px 12px; }
   .painel-botoes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .botao-acao { min-height: 52px; font-size: 18px; }
   .geral { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: 12px; }
@@ -309,4 +321,5 @@ details.ajuda { padding: 4px 2px; } details.ajuda summary { min-height: 44px; di
 @media (prefers-reduced-motion: reduce) {
   .cartao, .botao-acao, .botao-grande, .botao-microfonia, .abas button { transition: none; }
   .grade-ministrante .cartao.em-uso .orbe::before, .geral .botao-microfonia::before, .ministrante > .painel, .cartao.operador.mais-antigo::after { animation: none; }
+  .toast-enviado { animation: none; }
 }

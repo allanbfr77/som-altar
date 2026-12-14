@@ -132,13 +132,14 @@ describe("Ministrante", () => {
     expect(screen.getByRole("button", { name: /TECLADO/ })).toBeInTheDocument();
   });
 
-  it("painel fecha 5 s após o último envio", async () => {
+  it("painel fecha no envio e mostra 'Comando enviado' que some sozinho", async () => {
     vi.useFakeTimers();
     montar();
     fireEvent.click(screen.getByRole("button", { name: /ROSE/ }));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "VOLUME +" })));
-    expect(screen.getByRole("button", { name: "VOLUME +" })).toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(5100));
     expect(screen.queryByRole("button", { name: "VOLUME +" })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Comando enviado");
+    act(() => vi.advanceTimersByTime(2600));
+    expect(screen.queryByText("Comando enviado")).not.toBeInTheDocument();
   });
 });

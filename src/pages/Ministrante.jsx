@@ -13,7 +13,7 @@ import PainelAcoes, { ACOES_PA } from "../components/PainelAcoes.jsx";
 import BotaoSair from "../components/BotaoSair.jsx";
 import Indicadores from "../components/Indicadores.jsx";
 
-const PAINEL_ABERTO_MS = 5000;
+const AVISO_ENVIADO_MS = 2500;
 const FEITO_VISIVEL_MS = 3000;
 const ABAS = [
   { id: "voz", rotulo: "VOZES" },
@@ -51,7 +51,8 @@ export default function Ministrante({ uid, aparelho }) {
   const [aba, setAba] = useState("voz");
   const [selecionada, setSelecionada] = useState(null);
   const [falha, setFalha] = useState("");
-  const timerPainel = useRef(null);
+  const [enviado, setEnviado] = useState(null); // {titulo, detalhe}
+  const timerAviso = useRef(null);
 
   const conectado = useConexao(uid);
   const agora = useAgora(1000);
@@ -64,7 +65,7 @@ export default function Ministrante({ uid, aparelho }) {
     if (!sessao?.id) return;
     return ouvirMeusPedidos(sessao.id, uid, setPedidos);
   }, [sessao?.id, uid]);
-  useEffect(() => () => clearTimeout(timerPainel.current), []);
+  useEffect(() => () => clearTimeout(timerAviso.current), []);
 
   const operadorOnline = aparelhos.some((a) => a.papel === "operador" && a.status === "aprovado" && estaOnline(a.vistoEm, agora));
   const fonteMinistrante = fontes.find((f) => f.id === sessao?.ministranteFonteId);
@@ -72,8 +73,14 @@ export default function Ministrante({ uid, aparelho }) {
 
   async function enviar(fonte, toque) {
     if (!conectado || !sessao) return;
-    clearTimeout(timerPainel.current);
-    timerPainel.current = setTimeout(() => setSelecionada(null), PAINEL_ABERTO_MS);
+    // Fecha o painel na hora e mostra "enviado" por um instante (some sozinho).
+    setSelecionada(null);
+    clearTimeout(timerAviso.current);
+    const detalhe = `${fonte.tipo === "voz" ? sessao.atribuicoes?.[fonte.id] || fonte.nome : fonte.nome} · ${
+      toque.acao === "microfonia" ? "MICROFONIA" : `${toque.acao.toUpperCase()} ${toque.sentido === "+" ? "+" : "\u2212"}`
+    }`;
+    setEnviado({ titulo: "Comando enviado", detalhe });
+    timerAviso.current = setTimeout(() => setEnviado(null), AVISO_ENVIADO_MS);
     try {
       setFalha("");
       await enviarToque({
@@ -83,6 +90,8 @@ export default function Ministrante({ uid, aparelho }) {
         retornoDestino,
       });
     } catch {
+      clearTimeout(timerAviso.current);
+      setEnviado(null);
       setFalha("Falha ao enviar. Use sinal com a mão.");
     }
   }
@@ -115,6 +124,12 @@ export default function Ministrante({ uid, aparelho }) {
       {cabecalho}
       {!conectado && <p className="faixa faixa-erro">Sem conexão. Use sinal com a mão.</p>}
       {falha && <p className="faixa faixa-erro">{falha}</p>}
+      {enviado && (
+        <div className="toast-enviado" role="status" aria-live="polite">
+          <span className="toast-check" aria-hidden="true">✓</span>
+          <span><b>{enviado.titulo}</b><small>{enviado.detalhe}</small></span>
+        </div>
+      )}
 
       <section className={`titulo-bloco ${aba === "voz" ? "" : "simples"}`}>
         <h1 className="titulo-doto">{ABAS.find((a) => a.id === aba)?.nome || ABAS.find((a) => a.id === aba)?.rotulo}</h1>
