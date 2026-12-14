@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, signInAnonymously, connectAuthEmulator, onAuthStateChanged } from "firebase/auth";
-import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
+import { initializeFirestore, connectFirestoreEmulator } from "firebase/firestore";
 
 const env = import.meta.env;
 const usarEmulador = env.VITE_USE_EMULATOR === "true";
@@ -15,7 +15,8 @@ export const app = initializeApp({
 });
 
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+// Long polling automático: redes que derrubam o canal QUIC/streaming (ERR_QUIC_PROTOCOL_ERROR) continuam funcionando.
+export const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 
 if (usarEmulador) {
   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });

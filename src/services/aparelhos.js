@@ -47,11 +47,18 @@ export function removerAparelho(uid) {
 
 export function ouvirAparelho(uid, cb, erro) {
   // pendenteEscrita: a aprovação local ainda não foi confirmada pelo servidor.
-  return onSnapshot(
-    doc(db, "aparelhos", uid),
-    { includeMetadataChanges: true },
-    (s) => cb(s.exists() ? { ...paraObjeto(s), pendenteEscrita: s.metadata.hasPendingWrites } : null),
-    (e) => (erro ? erro(e) : cb(null))
+  // Erro na escuta (queda de rede) NÃO vira "aparelho inexistente": mantém o
+  // último estado e assina de novo, para o app não voltar à tela inicial.
+  return ouvirResiliente((aoErro) =>
+    onSnapshot(
+      doc(db, "aparelhos", uid),
+      { includeMetadataChanges: true },
+      (s) => cb(s.exists() ? { ...paraObjeto(s), pendenteEscrita: s.metadata.hasPendingWrites } : null),
+      (e) => {
+        erro?.(e);
+        aoErro();
+      }
+    )
   );
 }
 
