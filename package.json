@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run tests/domain tests/pages",
+    "test": "vitest run tests/domain tests/pages tests/hooks",
     "test:emu": "firebase emulators:exec --only firestore,auth --project demo-som-altar \"vitest run tests/rules tests/services\"",
     "test:all": "npm test && npm run test:emu"
   },

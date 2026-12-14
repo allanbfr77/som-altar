@@ -5,6 +5,7 @@ import { ouvirAparelhos } from "../services/aparelhos.js";
 import { ouvirMeusPedidos, enviarToque } from "../services/pedidos.js";
 import { useConexao } from "../hooks/useConexao.js";
 import { useWakeLock } from "../hooks/useWakeLock.js";
+import { useInclinacao } from "../hooks/useInclinacao.js";
 import { useAgora } from "../hooks/useAgora.js";
 import { estaExpirado, deveSumir, rotuloPedido } from "../domain/pedidos.js";
 import { estaOnline } from "../domain/presenca.js";
@@ -57,6 +58,7 @@ export default function Ministrante({ uid, aparelho }) {
   const conectado = useConexao(uid);
   const agora = useAgora(1000);
   useWakeLock(true);
+  useInclinacao();
 
   useEffect(() => ouvirSessaoAtiva(setSessao), []);
   useEffect(() => ouvirFontes(setFontes), []);
