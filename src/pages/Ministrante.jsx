@@ -17,7 +17,7 @@ const PAINEL_ABERTO_MS = 5000;
 const FEITO_VISIVEL_MS = 3000;
 const ABAS = [
   { id: "voz", rotulo: "VOZES" },
-  { id: "instrumento", rotulo: "INSTRUMENTOS" },
+  { id: "instrumento", rotulo: "INSTRUM.", nome: "INSTRUMENTOS" },
   { id: "geral", rotulo: "GERAL" },
 ];
 
@@ -35,6 +35,12 @@ function linhasDaFonte(pedidos, fonteId, agora) {
     }
   }
   return linhas;
+}
+
+/** Intensidade (0..1) do pedido ainda ativo de uma fonte, para o medidor do bloco. */
+function nivelDaFonte(pedidos, fonteId, agora) {
+  const ativos = pedidos.filter((p) => p.fonteId === fonteId && p.status === "pendente" && !estaExpirado(p, agora));
+  return ativos.length ? Math.max(...ativos.map((p) => p.intensidade || 0)) / 3 : 0;
 }
 
 export default function Ministrante({ uid, aparelho }) {
@@ -108,14 +114,28 @@ export default function Ministrante({ uid, aparelho }) {
     <main className="tela ministrante">
       {cabecalho}
       {!conectado && <p className="faixa faixa-erro">Sem conexão. Use sinal com a mão.</p>}
-      {conectado && !operadorOnline && <p className="faixa faixa-aviso">Operador offline</p>}
       {falha && <p className="faixa faixa-erro">{falha}</p>}
+
+      <section className={`titulo-bloco ${aba === "voz" ? "" : "simples"}`}>
+        <h1 className="titulo-doto">{ABAS.find((a) => a.id === aba)?.nome || ABAS.find((a) => a.id === aba)?.rotulo}</h1>
+        <p className={`estado-op ${operadorOnline ? "on" : "off"}`}>
+          <i aria-hidden="true" />
+          <span>{operadorOnline ? "Operador online" : "Operador offline"}</span>
+        </p>
+        {aba === "voz" && (
+          <p className="contagem">
+            <b>{String(daAba.filter((f) => nomeDe(f) !== "—").length).padStart(2, "0")}/{String(daAba.length).padStart(2, "0")}</b>
+            <small>em uso</small>
+          </p>
+        )}
+      </section>
 
       <nav className="abas" role="tablist">
         {ABAS.map((a) => (
           <button
             key={a.id}
             role="tab"
+            aria-label={a.nome || a.rotulo}
             aria-selected={aba === a.id}
             className={aba === a.id ? "ativa" : ""}
             onClick={() => {
@@ -138,11 +158,23 @@ export default function Ministrante({ uid, aparelho }) {
               subtitulo={f.tipo === "voz" ? f.nome : null}
               destaque={f.id === sessao.ministranteFonteId}
               linhas={linhasDaFonte(pedidos, f.id, agora)}
+              nivel={nivelDaFonte(pedidos, f.id, agora)}
               classe={selecionada === f.id ? "selecionado" : ""}
               disabled={!conectado}
               onClick={() => setSelecionada(f.id)}
             />
           ))}
+          {aba === "voz" && geral && (
+            <button
+              type="button"
+              className="botao-microfonia mini-bloco"
+              disabled={!conectado}
+              onClick={() => enviar(geral, { acao: "microfonia", sentido: null })}
+            >
+              <i aria-hidden="true" />
+              MICROFONIA
+            </button>
+          )}
         </div>
       )}
 
@@ -165,10 +197,12 @@ export default function Ministrante({ uid, aparelho }) {
           <button
             type="button"
             className="botao-microfonia"
+            aria-label="MICROFONIA"
             disabled={!conectado}
             onClick={() => enviar(geral, { acao: "microfonia", sentido: null })}
           >
-            MICROFONIA
+            <span className="microfonia-titulo">MICROFONIA</span>
+            <span className="microfonia-sub">Avisar a mesa agora</span>
           </button>
           <div className="status-geral">
             {linhasDaFonte(pedidos, geral.id, agora).map((l, i) => (

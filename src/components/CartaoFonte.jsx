@@ -1,77 +1,72 @@
-/**
- * Cartão de uma fonte (microfone, instrumento ou geral), na cor dela.
- * Usado pelo ministrante (escolher a fonte) e pelo operador (mapa do palco).
- */
 import { useState } from "react";
 
-const INCLINACAO = 9; // graus
-
-/** "semfio" | "fio" | null (instrumentos e geral não têm ícone de microfone). */
+/** "semfio" | "fio" | null (instrumentos e geral não têm orbe de microfone). */
 export function tipoMicrofone(fonte) {
   if (fonte.tipo !== "voz") return null;
   return /sem\s*fio/i.test(fonte.nome || "") || String(fonte.id).startsWith("sf-") ? "semfio" : "fio";
 }
 
-function IconeMicrofone({ tipo }) {
+function IconeMicrofone({ tipo, tamanho }) {
+  if (tipo === "semfio") {
+    return (
+      <svg width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.2"
+        strokeLinejoin="round" aria-label="Sem fio" role="img">
+        <circle cx="12" cy="7" r="5" />
+        <path d="M9.6 13.6h4.8l-1.1 8.4h-2.6z" />
+      </svg>
+    );
+  }
   return (
-    <svg className={`cartao-icone ${tipo}`} viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor"
-      strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <rect x="9" y="2" width="6" height="11" rx="3" fill="currentColor" fillOpacity=".25" />
-      <path d="M6 10.5a6 6 0 0 0 12 0" />
-      {tipo === "semfio" ? (
-        <>
-          <path d="M12 16.5V21" />
-          <path d="M3.5 6.5a6.5 6.5 0 0 0 0 5M20.5 6.5a6.5 6.5 0 0 1 0 5" />
-        </>
-      ) : (
-        <path d="M12 16.5v2c0 1.4 1.1 2.5 2.5 2.5H21" />
-      )}
+    <svg width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.2"
+      strokeLinejoin="round" aria-label="Com fio" role="img">
+      <circle cx="10" cy="5.2" r="4" />
+      <path d="M8.2 10.4h3.6l-.8 6.2H9z" />
+      <path d="M10 16.6v1.6c0 3.4 8.5 1.2 8.5 4.2" fill="none" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   );
 }
 
-export default function CartaoFonte({ fonte, titulo, subtitulo, destaque, linhas = [], aceso = true, classe = "", onClick, disabled }) {
+/**
+ * Bloco de uma fonte (microfone, instrumento ou geral).
+ * Usado pelo ministrante (escolher a fonte) e pelo operador (mapa do palco).
+ * nivel: 0..1, preenche o medidor de pontos (intensidade do pedido ativo).
+ */
+export default function CartaoFonte({ fonte, titulo, subtitulo, destaque, linhas = [], aceso = true, classe = "", nivel = 0, onClick, disabled }) {
   const [tocando, setTocando] = useState(false);
   const tipoMic = tipoMicrofone(fonte);
-  // Efeito 3D: o cartão inclina na direção do toque/cursor.
-  function inclinar(e) {
-    if (disabled) return;
-    const el = e.currentTarget;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.setProperty("--ry", `${(x * INCLINACAO * 2).toFixed(1)}deg`);
-    el.style.setProperty("--rx", `${(-y * INCLINACAO * 2).toFixed(1)}deg`);
-  }
-  function soltar(e) {
-    setTocando(false);
-    e.currentTarget.style.setProperty("--rx", "0deg");
-    e.currentTarget.style.setProperty("--ry", "0deg");
-  }
+  const livre = tipoMic && (titulo === "—" || !titulo);
+  const compacto = classe.split(" ").includes("operador");
+  const soltar = () => setTocando(false);
+
   return (
     <button
       type="button"
-      className={`cartao ${aceso ? "aceso" : "apagado"} ${tocando ? "tocando" : ""} ${tipoMic ? "com-icone" : ""} ${classe}`}
-      style={{ "--cor": fonte.cor }}
+      className={[
+        "cartao", aceso ? "aceso" : "apagado", tocando ? "tocando" : "",
+        tipoMic ? "microfone" : "sem-orbe", tipoMic ? (livre ? "livre" : "em-uso") : "", classe,
+      ].filter(Boolean).join(" ")}
+      style={{ "--k": fonte.cor, "--w": `${Math.round(Math.min(1, Math.max(0, nivel)) * 100)}%` }}
       onClick={onClick}
-      onPointerDown={(e) => { if (!disabled) setTocando(true); inclinar(e); }}
-      onPointerMove={(e) => e.buttons && inclinar(e)}
+      onPointerDown={() => !disabled && setTocando(true)}
       onPointerUp={soltar}
       onPointerLeave={soltar}
       onPointerCancel={soltar}
       disabled={disabled}
     >
-      {tipoMic && <IconeMicrofone tipo={tipoMic} />}
-      <span className="cartao-titulo">
-        {String(titulo).replace(/\//g, "/\u200b")}
-        {destaque ? " ★" : ""}
-      </span>
-      {subtitulo && <span className="cartao-sub">{subtitulo}</span>}
-      {linhas.map((l, i) => (
-        <span key={i} className={`cartao-linha ${l.classe || ""}`}>
-          {l.texto}
+      {tipoMic && (
+        <span className="orbe" aria-hidden={false}>
+          <IconeMicrofone tipo={tipoMic} tamanho={livre || compacto ? 30 : tipoMic === "semfio" ? 40 : 34} />
         </span>
-      ))}
+      )}
+      <span className="cartao-texto">
+        <span className="cartao-titulo">{String(livre ? "Livre" : titulo).replace(/\//g, "/​")}</span>
+        {subtitulo && <span className="cartao-sub">{subtitulo}</span>}
+        {tipoMic && !livre && !compacto && <span className="medidor" aria-hidden="true" />}
+        {linhas.map((l, i) => (
+          <span key={i} className={`cartao-linha ${l.classe || ""}`}>{l.texto}</span>
+        ))}
+      </span>
+      {destaque && <span className="cartao-estrela" role="img" aria-label="Microfone do ministrante">★</span>}
     </button>
   );
 }

@@ -75,7 +75,8 @@ describe("Ministrante", () => {
 
   it("marca o microfone do próprio ministrante com ★", () => {
     montar();
-    expect(screen.getByRole("button", { name: /CRIS ★/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /CRIS/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Microfone do ministrante" })).toHaveTextContent("★");
   });
 
   it("offline desabilita botões e mostra aviso, sem enviar", () => {

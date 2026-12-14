@@ -183,13 +183,13 @@ export default function Configuracao({ uid, sessao, fontes, aparelhos, onVoltar 
       <header className="topo">
         <h2 style={{ margin: 0 }}>Configuração</h2>
         <div className="topo-acoes">
-          {sessao && <button type="button" className="link" onClick={() => setEncerrar(true)}>Encerrar culto</button>}
+          {sessao && <button type="button" className="link perigo-link" onClick={() => setEncerrar(true)}>Encerrar culto</button>}
           <button type="button" className="link" onClick={onVoltar}>Voltar</button>
           <BotaoSair uid={uid} />
         </div>
       </header>
 
-      <nav className="abas" role="tablist" style={{ flexWrap: "wrap" }}>
+      <nav className="abas" role="tablist">
         {ABAS.map((a) => (
           <button key={a} role="tab" aria-selected={aba === a} className={aba === a ? "ativa" : ""} onClick={() => setAba(a)}>
             {a}{a === "Aparelhos" && pendentes ? ` (${pendentes})` : ""}
