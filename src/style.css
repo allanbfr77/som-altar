@@ -99,12 +99,19 @@ input:focus, select:focus { outline: none; border-color: var(--acento); box-shad
   transform-style: preserve-3d;
   transition: transform .18s ease-out, box-shadow .18s, filter .3s, opacity .3s;
 }
-.cartao > span { position: relative; z-index: 1; }
+.cartao > span, .cartao > svg { position: relative; z-index: 1; }
+.cartao-icone { flex: none; margin-bottom: 0; opacity: .9; filter: drop-shadow(0 1px 0 rgba(255,255,255,.35)); }
 .cartao::before { /* reflexo de vidro */
   content: ""; position: absolute; inset: 2px 2px 52% 2px; border-radius: 18px 18px 40% 40% / 18px 18px 14px 14px;
   background: linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,0)); pointer-events: none; z-index: 0;
 }
 .cartao:active:not(:disabled) { --prof: 2px; transform: translateY(6px) rotateX(var(--rx)) rotateY(var(--ry)); transition-duration: .06s; }
+/* toque: acende e afunda (funciona em tablet/celular, sem depender de hover) */
+.cartao.tocando:not(:disabled) {
+  --prof: 2px; filter: brightness(1.22) saturate(1.2); transition-duration: .06s;
+  transform: translateY(6px) rotateX(var(--rx)) rotateY(var(--ry));
+  box-shadow: 0 var(--prof) 0 color-mix(in srgb, var(--cor) 42%, #000), 0 0 0 3px #fff, 0 0 38px 6px var(--cor), inset 0 1px 0 rgba(255,255,255,.8);
+}
 .cartao:disabled { filter: grayscale(1) brightness(.6); opacity: .55; }
 .cartao-titulo { font-family: var(--display); font-size: clamp(20px, 5.4vw, 28px); font-weight: 800; line-height: 1.05; letter-spacing: .4px; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
 .cartao-sub { font-size: 12px; font-weight: 700; opacity: .75; }
