@@ -1,7 +1,7 @@
 // Service worker: só o "casco" do app (HTML/JS/CSS/ícones) do próprio site.
 // Chamadas ao Firebase/Firestore NUNCA passam por aqui: pedidos não podem ser
 // servidos de cache nem enfileirados.
-const CACHE = "som-palco-v1";
+const CACHE = "som-altar-v1";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {

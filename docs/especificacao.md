@@ -236,7 +236,7 @@ Se a escala não puder ser lida (sem conexão ou erro), o operador monta tudo ma
           │  cria/atualiza pedidos           ▲ escuta em tempo real
           ▼                                  │
    ┌─────────────────────────────────────────────┐
-   │  Firebase NOVO (projeto "som-palco")        │
+   │  Firebase NOVO (projeto "som-altar")        │
    │  Auth anônima + Firestore (tempo real)      │
    └─────────────────────────────────────────────┘
                         ▲
@@ -253,7 +253,7 @@ Se a escala não puder ser lida (sem conexão ou erro), o operador monta tudo ma
 |---|---|---|
 | Plataforma | **PWA** (web instalável) | Android e iOS sem lojas, com uma única base de código |
 | Frontend | **React 18 + Vite** | É a mesma stack do site de escalas, que você já conhece |
-| Repositório | **Novo** (`som-palco`) | Isolamento do site de escalas |
+| Repositório | **Novo** (`som-altar`) | Isolamento do site de escalas |
 | Backend | **Projeto Firebase novo** (plano gratuito Spark) | Isola a cota do site de escalas, sem servidor próprio |
 | Tempo real | **Firestore `onSnapshot`** | Entrega em menos de 1 s, com reconexão automática |
 | Hospedagem | **GitHub Pages** via GitHub Actions | É o mesmo processo de deploy do site de escalas |
@@ -379,4 +379,4 @@ Uma regra de **leitura pública** nas coleções `escalas` e `cultos_extras`, pa
 - A sessão expira 1 h após o fim do culto.
 - Histórico só do último culto, sem relatórios.
 - Leitura pública da escala no projeto antigo (risco de exposição de nomes).
-- Nome do repositório e do projeto: `som-palco` (provisório).
+- Nome do repositório e do projeto: `som-altar` (provisório).

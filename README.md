@@ -3,7 +3,7 @@
 PWA para o ministrante pedir ajustes de som (volume, retorno, PA, microfonia) ao operador da mesa, em tempo real.
 
 - **Especificação:** [docs/especificacao.md](docs/especificacao.md)
-- **Plano de implementação:** [docs/superpowers/plans/2026-12-13-som-palco.md](docs/superpowers/plans/2026-12-13-som-palco.md)
+- **Plano de implementação:** [docs/superpowers/plans/2026-12-13-som-altar.md](docs/superpowers/plans/2026-12-13-som-altar.md)
 
 | Camada | Stack |
 |---|---|
@@ -32,15 +32,15 @@ O emulador exige **Java 11+**. O `firebase-tools` está fixado na versão 13 por
 Para rodar o app inteiro localmente contra o emulador:
 
 ```bash
-npx firebase emulators:start --only firestore,auth --project demo-som-palco
-# em outro terminal, com VITE_USE_EMULATOR=true e VITE_FIREBASE_PROJECT_ID=demo-som-palco no .env:
+npx firebase emulators:start --only firestore,auth --project demo-som-altar
+# em outro terminal, com VITE_USE_EMULATOR=true e VITE_FIREBASE_PROJECT_ID=demo-som-altar no .env:
 npm run dev
 ```
 
 ## Configuração (uma única vez)
 
 ### 1. Criar o projeto Firebase novo
-1. No [console do Firebase](https://console.firebase.google.com/), crie um projeto (por exemplo, `som-palco`) no plano gratuito **Spark**.
+1. No [console do Firebase](https://console.firebase.google.com/), crie um projeto (por exemplo, `som-altar`) no plano gratuito **Spark**.
 2. Em **Authentication → Método de login**, ative **Anônimo**.
 3. Em **Firestore Database**, crie o banco em modo de produção (região `southamerica-east1`).
 4. Em **Configurações do projeto → Seus apps**, adicione um app **Web** e copie as credenciais para o `.env` (`VITE_FIREBASE_*`).
@@ -68,10 +68,10 @@ Se já existir uma regra para essas coleções, junte as duas com `||` em vez de
 > Risco aceito (spec §7.5): os nomes da escala do Louvor ficam legíveis para quem souber o ID do projeto.
 
 ### 3. Publicar no GitHub Pages
-1. Crie o repositório `som-palco` no GitHub e faça o push da branch `main`.
+1. Crie o repositório `som-altar` no GitHub e faça o push da branch `main`.
 2. Em **Settings → Secrets and variables → Actions**, cadastre todos os `VITE_FIREBASE_*` e `VITE_ESCALA_*`.
 3. Em **Settings → Pages**, use a branch `gh-pages` como fonte.
-4. Cada push na `main` roda os testes e publica em `https://<usuario>.github.io/som-palco/`.
+4. Cada push na `main` roda os testes e publica em `https://<usuario>.github.io/som-altar/`.
 5. No Firebase novo, em **Authentication → Configurações → Domínios autorizados**, adicione `<usuario>.github.io`.
 
 ## Primeiro uso

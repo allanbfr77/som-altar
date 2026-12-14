@@ -28,7 +28,7 @@ const pedidoValido = (uid, extra = {}) => ({
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({
-    projectId: "demo-som-palco",
+    projectId: "demo-som-altar",
     firestore: { rules: readFileSync("firestore.rules", "utf8"), host: "127.0.0.1", port: 8080 },
   });
 });

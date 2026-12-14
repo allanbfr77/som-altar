@@ -1,5 +1,5 @@
 {
-  "name": "som-palco",
+  "name": "som-altar",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run tests/domain tests/pages",
-    "test:emu": "firebase emulators:exec --only firestore,auth --project demo-som-palco \"vitest run tests/rules tests/services\"",
+    "test:emu": "firebase emulators:exec --only firestore,auth --project demo-som-altar \"vitest run tests/rules tests/services\"",
     "test:all": "npm test && npm run test:emu"
   },
   "dependencies": {
