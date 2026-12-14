@@ -119,10 +119,11 @@ input:focus, select:focus { outline: none; border-color: var(--acento); box-shad
 .painel {
   --cor: #888; padding: 12px; border-radius: 22px;
   background: linear-gradient(180deg, rgba(40, 44, 66, .92), rgba(16, 18, 30, .94));
-  border: 1px solid var(--borda); border-top: 5px solid var(--cor);
+  border: 1px solid var(--borda); position: relative;
   box-shadow: 0 -10px 40px -10px #000, 0 0 40px -14px var(--cor), inset 0 1px 0 rgba(255,255,255,.12);
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
+.painel::before { content: ""; position: absolute; top: 0; left: 26px; right: 26px; height: 4px; border-radius: 0 0 4px 4px; background: var(--cor); box-shadow: 0 0 14px var(--cor); }
 .ministrante > .painel { position: sticky; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 6; margin-top: auto; animation: sobe .22s ease-out; }
 .painel-titulo { display: flex; justify-content: space-between; align-items: center; font-family: var(--display); font-weight: 700; font-size: 21px; letter-spacing: .4px; margin-bottom: 10px; }
 .painel-fechar { background: var(--superficie-2); border: none; border-radius: 12px; width: 44px; height: 44px; font-size: 20px; }
