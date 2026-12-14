@@ -44,6 +44,14 @@ describe("App", () => {
     expect(screen.getByText("Aguardando aprovação do operador")).toBeInTheDocument();
   });
 
+  it("escrita pendente do heartbeat não desmonta a tela já confirmada", async () => {
+    await montar();
+    emitir({ papel: "ministrante", nome: "CRIS", status: "aprovado", pendenteEscrita: false });
+    expect(screen.getByText("TELA MINISTRANTE")).toBeInTheDocument();
+    emitir({ papel: "ministrante", nome: "CRIS", status: "aprovado", pendenteEscrita: true });
+    expect(screen.getByText("TELA MINISTRANTE")).toBeInTheDocument();
+  });
+
   it("aparelho removido volta para Entrada", async () => {
     await montar();
     emitir({ papel: "ministrante", nome: "CRIS", status: "aprovado" });

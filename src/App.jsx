@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { garantirLogin } from "./firebase.js";
 import { ouvirAparelho, iniciarHeartbeat } from "./services/aparelhos.js";
 import Entrada from "./pages/Entrada.jsx";
@@ -22,6 +22,12 @@ export default function App() {
   }, [uid]);
 
   const aprovado = aparelho?.status === "aprovado";
+  // "Confirmando acesso…" só vale até o servidor confirmar a aprovação. Depois,
+  // escritas pendentes rotineiras (heartbeat a cada 20 s) não podem desmontar a
+  // tela, senão ela perde o estado (aba aberta, painel, etc.).
+  const confirmado = useRef(false);
+  if (!aprovado) confirmado.current = false;
+  else if (!aparelho.pendenteEscrita) confirmado.current = true;
   useEffect(() => {
     if (!uid || !aparelho) return;
     return iniciarHeartbeat(uid);
@@ -31,7 +37,7 @@ export default function App() {
   if (aparelho === undefined) return <main className="tela centro">Carregando…</main>;
   if (aparelho === null) return <Entrada erroGlobal={erroEntrada} onErro={setErroEntrada} />;
   if (!aprovado) return <Aguardando uid={uid} aparelho={aparelho} />;
-  if (aparelho.pendenteEscrita) return <main className="tela centro">Confirmando acesso…</main>;
+  if (aparelho.pendenteEscrita && !confirmado.current) return <main className="tela centro">Confirmando acesso…</main>;
   if (aparelho.papel === "operador") return <Operador uid={uid} aparelho={aparelho} />;
   return <Ministrante uid={uid} aparelho={aparelho} />;
 }
