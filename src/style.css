@@ -57,9 +57,17 @@ input:focus, select:focus { outline: none; border-color: var(--texto); box-shado
   min-height: 44px; font-size: 11px; color: var(--texto-suave);
 }
 .topo h2 { font-size: 28px; font-weight: 600; color: var(--texto); text-transform: uppercase; }
-.indicadores { display: flex; flex-wrap: wrap; gap: 4px 14px; font-weight: 400; }
-.indicadores .ok { color: var(--texto-suave); } .indicadores .ok::first-letter { color: var(--ok); }
-.indicadores .erro { color: var(--acento); font-weight: 700; }
+.indicadores { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-weight: 400; }
+.indicadores .estado, .indicadores .outro { display: inline-flex; align-items: center; gap: 6px; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .06em; }
+.indicadores .ponto { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--acento); }
+.indicadores .estado.ok .ponto { background: var(--ok); }
+.indicadores .estado.erro { color: var(--acento); font-weight: 700; }
+.indicadores b.ok { color: var(--ok); font-weight: 700; }
+.indicadores b.erro { color: var(--acento); font-weight: 700; }
+/* selo: deixa claro qual tela está aberta */
+.papel-selo { padding: 5px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; border: 1px solid var(--texto); }
+.papel-selo.selo-operador { background: var(--texto); color: #0a0a0a; }
+.papel-selo.selo-ministrante { background: transparent; color: var(--texto); }
 .culto { color: var(--texto-suave); font-size: 11px; }
 .topo-acoes { display: flex; flex-wrap: wrap; gap: 2px 6px; }
 .link {
@@ -88,7 +96,7 @@ input:focus, select:focus { outline: none; border-color: var(--texto); box-shado
 .contagem { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; align-self: stretch; text-align: right; }
 .contagem b { font-size: 34px; font-weight: 700; line-height: 1; }
 .contagem small { font-size: 9px; color: var(--texto-suave); }
-.ministrante .indicadores span:nth-child(2) { display: none; }
+.ministrante .indicadores .outro { display: none; }
 .ministrante { padding-bottom: calc(var(--barra) + 24px + 36px + env(safe-area-inset-bottom)); }
 .ministrante:has(.painel) { padding-bottom: calc(var(--barra) + 24px + 250px + env(safe-area-inset-bottom)); }
 

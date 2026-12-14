@@ -146,7 +146,7 @@ export default function Operador({ uid, aparelho }) {
   return (
     <main className="tela operador">
       <header className="topo">
-        <Indicadores conectado={conectado} outroOnline={ministranteOnline} outroRotulo="Ministrante" />
+        <Indicadores papel="Operador" conectado={conectado} outroOnline={ministranteOnline} outroRotulo="Ministrante" />
         <span className="culto">{sessao.nomeCulto}</span>
         <div className="topo-acoes">
           <button type="button" className="link" onClick={() => setTela("preparar")}>Culto</button>

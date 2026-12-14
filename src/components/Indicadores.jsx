@@ -1,10 +1,15 @@
-export default function Indicadores({ conectado, outroOnline, outroRotulo }) {
+/** Selo do papel deste aparelho + conexão + estado do outro lado (online verde / offline vermelho). */
+export default function Indicadores({ papel, conectado, outroOnline, outroRotulo }) {
   return (
     <div className="indicadores">
-      <span className={conectado ? "ok" : "erro"}>● {conectado ? "Conectado" : "Sem conexão"}</span>
+      {papel && <span className={`papel-selo selo-${papel.toLowerCase()}`}>{papel}</span>}
+      <span className={`estado ${conectado ? "ok" : "erro"}`}>
+        <i className="ponto" aria-hidden="true" />
+        {conectado ? "Conectado" : "Sem conexão"}
+      </span>
       {outroRotulo && (
-        <span className={outroOnline ? "ok" : "erro"}>
-          {outroRotulo}: {outroOnline ? "online" : "offline"}
+        <span className="outro">
+          {outroRotulo}: <b className={outroOnline ? "ok" : "erro"}>{outroOnline ? "online" : "offline"}</b>
         </span>
       )}
     </div>

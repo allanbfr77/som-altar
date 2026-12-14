@@ -100,7 +100,7 @@ export default function Ministrante({ uid, aparelho }) {
 
   const cabecalho = (
     <header className="topo">
-      <Indicadores conectado={conectado} outroOnline={operadorOnline} outroRotulo="Operador" />
+      <Indicadores papel="Ministrante" conectado={conectado} outroOnline={operadorOnline} outroRotulo="Operador" />
       {sessao && <span className="culto">{sessao.nomeCulto}</span>}
       <div className="topo-acoes"><BotaoSair uid={uid} /></div>
     </header>
