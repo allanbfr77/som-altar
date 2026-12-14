@@ -15,6 +15,7 @@ vi.mock("../../src/services/fontes.js", () => ({
 vi.mock("../../src/services/sessoes.js", () => ({
   ultimaSessao: vi.fn(async () => ({ id: "s0", nomeCulto: "Domingo manhã" })),
   encerrarSessao: vi.fn(async () => {}),
+  limparHistorico: vi.fn(async () => {}),
 }));
 vi.mock("../../src/services/pedidos.js", () => ({
   historico: vi.fn(async () => [
@@ -25,7 +26,7 @@ vi.mock("../../src/services/pedidos.js", () => ({
 import Configuracao from "../../src/pages/Configuracao.jsx";
 import { aprovarAparelho, removerAparelho } from "../../src/services/aparelhos.js";
 import { salvarFonte } from "../../src/services/fontes.js";
-import { encerrarSessao } from "../../src/services/sessoes.js";
+import { encerrarSessao, limparHistorico } from "../../src/services/sessoes.js";
 
 const APARELHOS = [
   { id: "op", papel: "operador", nome: "ALAN", status: "aprovado" },
@@ -100,6 +101,18 @@ describe("Configuracao", () => {
     await act(async () => {});
     expect(screen.getByText(/VOLUME \+\+/)).toBeInTheDocument();
     expect(screen.getByText(/19:05/)).toBeInTheDocument();
+  });
+
+  it("limpar histórico pede confirmação e esvazia a lista", async () => {
+    await montar();
+    fireEvent.click(screen.getByRole("tab", { name: "Histórico" }));
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Limpar histórico" }));
+    expect(limparHistorico).not.toHaveBeenCalled();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Confirmar limpeza" })));
+    expect(limparHistorico).toHaveBeenCalledWith("s1");
+    expect(screen.queryByText(/VOLUME \+\+/)).not.toBeInTheDocument();
+    expect(screen.getByText("Nenhum pedido no histórico.")).toBeInTheDocument();
   });
 
   it("encerrar culto pede confirmação", async () => {

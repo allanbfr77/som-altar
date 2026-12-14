@@ -5,7 +5,7 @@ import { doc, setDoc, getDoc } from "firebase/firestore";
 import { auth, garantirLogin } from "../../src/firebase.js";
 import { registrarAparelho, ativarOperador, sairDoAparelho } from "../../src/services/aparelhos.js";
 import { semearFontesSeVazio } from "../../src/services/fontes.js";
-import { iniciarSessao, ultimaSessao } from "../../src/services/sessoes.js";
+import { iniciarSessao, ultimaSessao, limparHistorico } from "../../src/services/sessoes.js";
 
 let env, uid;
 async function ler(path) {
@@ -63,6 +63,13 @@ describe("fontes e sessões (operador)", () => {
     expect(s).toMatchObject({ status: "ativa", atribuicoes: { "sf-verde": "CRIS" } });
     expect(s.encerraEm.toMillis()).toBeGreaterThan(Date.now() + 2 * 3600e3 - 5000);
     expect((await ultimaSessao()).id).toBe("2026-12-13-noite");
+  });
+
+  it("limparHistorico marca a sessão com historicoLimpoEm (operador)", async () => {
+    const culto = { id: "2026-12-13-noite", data: "2026-12-13", turno: "noite", nome: "Domingo noite", fim: new Date(Date.now() + 3600e3) };
+    await iniciarSessao({ culto, atribuicoes: {}, ministranteFonteId: "sf-verde" });
+    await limparHistorico(culto.id);
+    expect((await ler(`sessoes/${culto.id}`)).historicoLimpoEm).toBeDefined();
   });
 });
 

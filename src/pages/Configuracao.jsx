@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { aprovarAparelho, removerAparelho } from "../services/aparelhos.js";
 import { salvarFonte, removerFonte } from "../services/fontes.js";
-import { ultimaSessao, encerrarSessao } from "../services/sessoes.js";
+import { ultimaSessao, encerrarSessao, limparHistorico } from "../services/sessoes.js";
 import { historico } from "../services/pedidos.js";
 import BotaoSair from "../components/BotaoSair.jsx";
 import { rotuloPedido } from "../domain/pedidos.js";
@@ -148,12 +148,15 @@ function Ordem({ fontes }) {
 
 function Historico({ sessao, fontes }) {
   const [dados, setDados] = useState(null);
+  const [limpar, setLimpar] = useState(false);
+  const [falha, setFalha] = useState("");
   useEffect(() => {
     (async () => {
       const s = sessao || (await ultimaSessao().catch(() => null));
       if (!s) return setDados({ nome: null, pedidos: [] });
-      const pedidos = await historico(s.id).catch(() => []);
-      setDados({ nome: s.nomeCulto, pedidos });
+      const todos = await historico(s.id).catch(() => []);
+      const pedidos = todos.filter((p) => p.criadoEm > (s.historicoLimpoEm || 0));
+      setDados({ id: s.id, nome: s.nomeCulto, pedidos });
     })();
   }, [sessao]);
   if (!dados) return <p className="ajuda">Carregando…</p>;
@@ -161,6 +164,28 @@ function Historico({ sessao, fontes }) {
   return (
     <div className="lista">
       <p className="ajuda">{dados.nome ? `Pedidos do culto: ${dados.nome}` : "Nenhum culto ainda."}</p>
+      {dados.pedidos.length > 0 && (
+        <button type="button" className="mini perigo limpar-historico" onClick={() => setLimpar(true)}>Limpar histórico</button>
+      )}
+      {falha && <p className="erro-texto">{falha}</p>}
+      {dados.nome && dados.pedidos.length === 0 && <p className="ajuda">Nenhum pedido no histórico.</p>}
+      {limpar && (
+        <Confirmar
+          texto="Limpar o histórico deste culto? Os pedidos deixam de aparecer aqui."
+          botao="Confirmar limpeza"
+          onSim={async () => {
+            setLimpar(false);
+            try {
+              setFalha("");
+              await limparHistorico(dados.id);
+              setDados((d) => ({ ...d, pedidos: [] }));
+            } catch {
+              setFalha("Não foi possível limpar. Verifique a conexão.");
+            }
+          }}
+          onNao={() => setLimpar(false)}
+        />
+      )}
       {dados.pedidos.map((p) => (
         <div key={p.id} className="linha">
           <div className="info">

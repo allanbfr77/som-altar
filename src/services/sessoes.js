@@ -47,6 +47,14 @@ export function encerrarSessao(id) {
   return updateDoc(doc(db, "sessoes", id), { status: "encerrada" });
 }
 
+/**
+ * "Limpar histórico": marca o momento da limpeza na sessão. O histórico passa a
+ * mostrar só pedidos mais novos. Não apaga nada (as regras não permitem apagar pedidos).
+ */
+export function limparHistorico(id) {
+  return updateDoc(doc(db, "sessoes", id), { historicoLimpoEm: serverTimestamp() });
+}
+
 export async function ultimaSessao() {
   const s = await getDocs(query(col(), orderBy("iniciadaEm", "desc"), limit(1)));
   return s.empty ? null : paraObjeto(s.docs[0]);

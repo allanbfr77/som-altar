@@ -307,6 +307,7 @@ details.ajuda { padding: 4px 2px; } details.ajuda summary { min-height: 44px; di
 .linha button.mini:active { transform: scale(.97); }
 .linha button.perigo { background: var(--acento); border-color: var(--acento); color: #fff; }
 .linha.destaque { border-color: var(--texto); }
+.limpar-historico { align-self: flex-start; }
 .secao-titulo { margin: 12px 0 4px; font-size: 10px; color: var(--texto-suave); }
 .configuracao .abas { border-radius: 30px; }
 
