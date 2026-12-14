@@ -32,7 +32,6 @@ export function deveSumir(pedido, agoraMs) {
 }
 
 const NOME_ACAO = { volume: "VOLUME", retorno: "RETORNO", pa: "PA", microfonia: "MICROFONIA" };
-const NOME_RETORNO = { pastor: "Pastor", musicos: "Músicos" };
 
 export function simbolos(sentido, intensidade) {
   const s = sentido === "-" ? MENOS : "+";
@@ -42,9 +41,6 @@ export function simbolos(sentido, intensidade) {
 export function rotuloPedido(pedido) {
   const nome = NOME_ACAO[pedido.acao] || pedido.acao.toUpperCase();
   if (pedido.acao === "microfonia") return nome;
-  let r = `${nome} ${simbolos(pedido.sentido, pedido.intensidade)}`;
-  if (pedido.acao === "retorno" && pedido.retornoDestino) {
-    r += ` → ${NOME_RETORNO[pedido.retornoDestino] || pedido.retornoDestino}`;
-  }
-  return r;
+  // O destino do retorno (Pastor/Músicos) fica só na Configuração: o operador já sabe.
+  return `${nome} ${simbolos(pedido.sentido, pedido.intensidade)}`;
 }

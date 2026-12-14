@@ -80,13 +80,13 @@ describe("rotuloPedido", () => {
   it("formata ação, intensidade e destino", () => {
     expect(
       rotuloPedido({ acao: "retorno", sentido: "+", intensidade: 3, retornoDestino: "pastor" })
-    ).toBe("RETORNO +++ → Pastor");
+    ).toBe("RETORNO +++");
     expect(rotuloPedido({ acao: "volume", sentido: "-", intensidade: 1 })).toBe("VOLUME −");
     expect(rotuloPedido({ acao: "pa", sentido: "+", intensidade: 2 })).toBe("PA ++");
     expect(rotuloPedido({ acao: "microfonia", sentido: null, intensidade: 1 })).toBe("MICROFONIA");
     expect(
       rotuloPedido({ acao: "retorno", sentido: "-", intensidade: 2, retornoDestino: "musicos" })
-    ).toBe("RETORNO −− → Músicos");
+    ).toBe("RETORNO −−");
   });
 });
 

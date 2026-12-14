@@ -85,7 +85,7 @@ describe("Operador", () => {
     montar();
     act(() => cbs.pedidos([ped("p1")]));
     expect(cartao("ROSE")).toHaveClass("aceso");
-    expect(screen.getByText("RETORNO + → Pastor")).toBeInTheDocument();
+    expect(screen.getByText("RETORNO +")).toBeInTheDocument();
     expect(screen.getByTestId("alerta")).toHaveClass("normal");
     expect(navigator.vibrate).toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(3100));
@@ -98,7 +98,7 @@ describe("Operador", () => {
     act(() => vi.advanceTimersByTime(3100));
     act(() => cbs.pedidos([ped("p1", { intensidade: 2, atualizadoEm: Date.now() + 1 })]));
     expect(screen.getByTestId("alerta")).toBeInTheDocument();
-    expect(screen.getByText("RETORNO ++ → Pastor")).toBeInTheDocument();
+    expect(screen.getByText("RETORNO ++")).toBeInTheDocument();
   });
 
   it("toque no cartão aceso chama marcarFeito com o atualizadoEm exibido", async () => {
@@ -143,7 +143,7 @@ describe("Operador", () => {
     expect(cartao("ROSE")).toHaveClass("apagado");
     expect(screen.getByText(/expirado/)).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(56e3));
-    expect(screen.queryByText("RETORNO + → Pastor")).not.toBeInTheDocument();
+    expect(screen.queryByText("RETORNO +")).not.toBeInTheDocument();
   });
 
   it("mais antigo de dois pendentes recebe classe mais-antigo", () => {

@@ -113,7 +113,7 @@ describe("Ministrante", () => {
     act(() =>
       cbs.pedidos([{ id: "p", fonteId: "fio-verde", acao: "retorno", sentido: "+", intensidade: 2, retornoDestino: "pastor", status: "pendente", atualizadoEm: Date.now() }])
     );
-    expect(screen.getByText("Enviado: RETORNO ++ → Pastor")).toBeInTheDocument();
+    expect(screen.getByText("Enviado: RETORNO ++")).toBeInTheDocument();
   });
 
   it("MICROFONIA envia com um toque", async () => {
