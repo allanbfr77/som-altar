@@ -33,6 +33,7 @@ export default function Entrada({ erroGlobal = "", onErro = () => {} }) {
   if (!papel) {
     return (
       <main className="tela entrada">
+        <div className="marca" aria-hidden="true"><i /><i /><i /><i /><i /></div>
         <h1>Som do Palco</h1>
         <p className="ajuda">Comunicação entre o ministrante e a mesa de som.</p>
         {erroGlobal && <p className="erro-texto">{erroGlobal}</p>}
