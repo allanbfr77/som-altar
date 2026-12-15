@@ -1,3 +1,4 @@
+import { vibrar } from "../util/vibrar.js";
 import { useState } from "react";
 
 /** "semfio" | "fio" | null (instrumentos e geral não têm orbe de microfone). */
@@ -66,7 +67,11 @@ export default function CartaoFonte({ fonte, titulo, subtitulo, destaque, linhas
       ].filter(Boolean).join(" ")}
       style={{ ...(largura ? { gridColumn: `span ${largura}` } : {}), "--k": fonte.cor, "--w": `${Math.round(Math.min(1, Math.max(0, nivel)) * 100)}%` }}
       onClick={onClick}
-      onPointerDown={() => !disabled && setTocando(true)}
+      onPointerDown={() => {
+        if (disabled) return;
+        setTocando(true);
+        vibrar();
+      }}
       onPointerUp={soltar}
       onPointerLeave={soltar}
       onPointerCancel={soltar}

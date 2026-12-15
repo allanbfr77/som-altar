@@ -7,6 +7,8 @@ import { useConexao } from "../hooks/useConexao.js";
 import { useWakeLock } from "../hooks/useWakeLock.js";
 import { useInclinacao } from "../hooks/useInclinacao.js";
 import { useAgora } from "../hooks/useAgora.js";
+import { useColunas } from "../hooks/useColunas.js";
+import { vibrar } from "../util/vibrar.js";
 import { estaExpirado, deveSumir, rotuloPedido } from "../domain/pedidos.js";
 import { estaOnline } from "../domain/presenca.js";
 import CartaoFonte from "../components/CartaoFonte.jsx";
@@ -60,6 +62,7 @@ export default function Ministrante({ uid, aparelho }) {
   const agora = useAgora(1000);
   useWakeLock(true);
   useInclinacao();
+  const colunas = useColunas();
 
   useEffect(() => ouvirSessaoAtiva(setSessao), []);
   useEffect(() => ouvirFontes(setFontes), []);
@@ -76,6 +79,7 @@ export default function Ministrante({ uid, aparelho }) {
 
   async function enviar(fonte, toque) {
     if (!conectado || !sessao) return;
+    vibrar();
     // Fecha o painel na hora e mostra "enviado" por um instante (some sozinho).
     setSelecionada(null);
     clearTimeout(timerAviso.current);
@@ -122,7 +126,7 @@ export default function Ministrante({ uid, aparelho }) {
   const daAba = fontes.filter((f) => f.ativa !== false && f.tipo === aba);
   const geral = fontes.find((f) => f.tipo === "geral");
   // Na aba Vozes o bloco em uso ocupa 2 colunas; se o último deixar um buraco na linha, ele estica até o fim.
-  const COLUNAS = 3;
+  const COLUNAS = colunas;
   const larguras = daAba.map((f) => (aba === "voz" && nomeDe(f) !== "—" ? 2 : 1));
   let usadas = 0;
   larguras.forEach((l) => { usadas = (usadas % COLUNAS) + l > COLUNAS ? l : (usadas % COLUNAS) + l; });
@@ -142,7 +146,7 @@ export default function Ministrante({ uid, aparelho }) {
 
       <section className={`titulo-bloco ${aba === "voz" ? "" : "simples"}`}>
         <h1 className="titulo-doto">{ABAS.find((a) => a.id === aba)?.nome || ABAS.find((a) => a.id === aba)?.rotulo}</h1>
-        <p className={`estado-op ${operadorOnline ? "on" : "off"}`} role={operadorOnline ? undefined : "alert"}>
+        <p key={operadorOnline ? "on" : "off"} className={`estado-op ${operadorOnline ? "on" : "off"}`} role={operadorOnline ? undefined : "alert"}>
           <i aria-hidden="true" />
           <span>{operadorOnline ? "Operador online" : "Operador offline"}</span>
         </p>

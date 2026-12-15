@@ -95,8 +95,12 @@ input:focus, select:focus { outline: none; border-color: var(--texto); box-shado
 .estado-op.on i { background: var(--ok); }
 /* operador offline: precisa ser notado de relance */
 .estado-op.off { align-self: start; justify-self: start; padding: 7px 12px 7px 10px; border-radius: 999px; background: var(--acento); color: #fff; font-size: 13px; letter-spacing: .06em; }
-.estado-op.off i { width: 10px; height: 10px; background: #fff; animation: piscar 1.4s steps(2, start) infinite; }
-@keyframes piscar { to { opacity: .25; } }
+.estado-op.off i { width: 10px; height: 10px; background: #fff; }
+/* pisca uma vez quando o estado muda (o elemento é recriado na troca) */
+.estado-op.off { animation: alerta-uma .9s ease-out 1; }
+.estado-op.on { animation: aviso-on .6s ease-out 1; }
+@keyframes alerta-uma { 0%, 40% { background: #fff; color: var(--acento); transform: scale(1.06); } 20%, 60% { background: var(--acento); color: #fff; } 100% { transform: none; } }
+@keyframes aviso-on { from { color: var(--ok); } }
 .contagem { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; align-self: stretch; text-align: right; }
 .contagem b { font-size: 34px; font-weight: 700; line-height: 1; }
 .contagem small { font-size: 11px; color: var(--texto-suave); }
@@ -182,6 +186,12 @@ input:focus, select:focus { outline: none; border-color: var(--texto); box-shado
 .cartao-linha.expirado, .cartao-linha.pedido.expirado { background: transparent; color: var(--texto-suave); text-decoration: line-through; }
 
 /* toque/hover: não depende de mouse */
+/* orbe acende/apaga com transição curta (~200 ms) */
+.orbe { transition: box-shadow .2s ease, filter .2s ease, color .2s ease, background-color .2s ease; }
+.cartao.em-uso .orbe { animation: acender .2s ease-out; }
+.cartao.livre .orbe { animation: apagar .2s ease-out; }
+@keyframes acender { from { opacity: .35; transform: scale(.88); filter: brightness(1.6); } }
+@keyframes apagar { from { opacity: .5; transform: scale(1.06); } }
 .cartao.tocando:not(:disabled) { transform: scale(.98); border-color: var(--texto); background: var(--superficie-2); }
 .cartao.tocando:not(:disabled) .orbe { filter: brightness(1.25) saturate(1.2); }
 @media (hover: hover) { .cartao:hover:not(:disabled):not(.tocando) { transform: translateY(-1px); border-color: var(--borda-forte); } }
@@ -359,7 +369,7 @@ html[data-brilho="suave"] .linha .bolinha { box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cartao, .botao-acao, .botao-grande, .botao-microfonia, .abas button { transition: none; }
-  .estado-op.off i { animation: none; }
+  .estado-op.off, .estado-op.on, .cartao.em-uso .orbe, .cartao.livre .orbe { animation: none; }
   .grade-ministrante .cartao.em-uso .orbe::before, .geral .botao-microfonia::before, .ministrante > .painel, .cartao.operador.mais-antigo::after { animation: none; }
   .toast-enviado { animation: none; }
   .cartao.operador.aceso { animation: none; }
