@@ -21,8 +21,13 @@ export default function Entrada({ erroGlobal = "", onErro = () => {} }) {
     try {
       if (papel === "operador" && codigo.trim()) await ativarOperador({ nome: nome.trim(), codigo: codigo.trim() });
       else await registrarAparelho({ papel, nome: nome.trim() });
-    } catch {
-      const msg = papel === "operador" && codigo.trim() ? "Código inválido." : "Não foi possível enviar. Verifique a conexão.";
+    } catch (e) {
+      console.error("[entrada] falha ao registrar/ativar:", e?.code, e?.message);
+      const ativando = papel === "operador" && codigo.trim();
+      // "Código inválido" só quando o servidor recusou por permissão; outras falhas mostram o motivo.
+      const msg = ativando && (!e?.code || e.code === "permission-denied")
+        ? "Código inválido."
+        : `Não foi possível enviar${e?.code ? ` (${e.code})` : ""}. Verifique a conexão.`;
       setErro(msg);
       onErro(msg);
     } finally {
