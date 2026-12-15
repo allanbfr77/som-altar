@@ -116,6 +116,13 @@ describe("Ministrante", () => {
     expect(screen.getByText("Enviado: RETORNO ++")).toBeInTheDocument();
   });
 
+  it("MICROFONIA fica só na aba GERAL", () => {
+    montar();
+    expect(screen.queryByRole("button", { name: "MICROFONIA" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "GERAL" }));
+    expect(screen.getByRole("button", { name: "MICROFONIA" })).toBeInTheDocument();
+  });
+
   it("MICROFONIA envia com um toque", async () => {
     montar();
     fireEvent.click(screen.getByRole("tab", { name: "GERAL" }));

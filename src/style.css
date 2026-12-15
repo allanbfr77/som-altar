@@ -174,17 +174,6 @@ input:focus, select:focus { outline: none; border-color: var(--texto); box-shado
 .cartao.tocando:not(:disabled) .orbe { filter: brightness(1.25) saturate(1.2); }
 @media (hover: hover) { .cartao:hover:not(:disabled):not(.tocando) { transform: translateY(-1px); border-color: var(--borda-forte); } }
 
-/* ---------- botão MICROFONIA (bloco pequeno na aba Vozes) ---------- */
-.botao-microfonia.mini-bloco {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-width: 0; padding: 10px 4px;
-  border: none; border-radius: var(--raio); background: var(--acento); color: #fff;
-  font-size: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; transition: transform .15s, filter .15s;
-}
-.botao-microfonia.mini-bloco { position: relative; }
-.botao-microfonia.mini-bloco::before { content: ""; position: absolute; inset: 0; border-radius: var(--raio); border: 1.5px solid var(--acento); animation: pg 2.4s ease-out infinite; pointer-events: none; }
-.botao-microfonia.mini-bloco i { width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 6px #ffffff33, 0 0 0 12px #ffffff18; margin-bottom: 6px; }
-.botao-microfonia:active:not(:disabled) { transform: scale(.98); filter: brightness(1.15); }
-.botao-microfonia:disabled { opacity: .5; }
 
 /* ---------- painel de ações (gaveta) ---------- */
 .painel { padding: 16px; border-radius: var(--raio); background: var(--superficie); border: 1px solid var(--borda); --cor: #888; }
@@ -218,6 +207,8 @@ input:focus, select:focus { outline: none; border-color: var(--texto); box-shado
 @keyframes toast { 0% { opacity: 0; transform: translate(-50%, 16px); } 10%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
 
 /* ---------- aba Geral ---------- */
+.botao-microfonia:active:not(:disabled) { transform: scale(.98); filter: brightness(1.15); }
+.botao-microfonia:disabled { opacity: .5; }
 .geral { display: flex; flex-direction: column; gap: 18px; }
 .geral .botao-microfonia {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 170px; width: 100%;
@@ -344,5 +335,4 @@ details.ajuda { padding: 4px 2px; } details.ajuda summary { min-height: 44px; di
   .grade-ministrante .cartao.em-uso .orbe::before, .geral .botao-microfonia::before, .ministrante > .painel, .cartao.operador.mais-antigo::after { animation: none; }
   .toast-enviado { animation: none; }
   .cartao.operador.aceso { animation: none; }
-  .botao-microfonia.mini-bloco::before { animation: none; }
 }

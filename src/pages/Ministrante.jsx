@@ -181,17 +181,6 @@ export default function Ministrante({ uid, aparelho }) {
               onClick={() => setSelecionada(f.id)}
             />
           ))}
-          {aba === "voz" && geral && (
-            <button
-              type="button"
-              className="botao-microfonia mini-bloco"
-              disabled={!conectado}
-              onClick={() => enviar(geral, { acao: "microfonia", sentido: null })}
-            >
-              <i aria-hidden="true" />
-              MICROFONIA
-            </button>
-          )}
         </div>
       )}
 
