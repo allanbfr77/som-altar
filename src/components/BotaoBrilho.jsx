@@ -2,7 +2,7 @@ import { useBrilho } from "../hooks/useBrilho.js";
 
 const comum = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", "aria-hidden": true };
 
-/** Liga/desliga o brilho suave dos microfones. Discreto: só ícone; mostra "Suave" quando ligado. */
+/** Liga/desliga o brilho suave dos microfones. Só ícone, tamanho fixo (o cabeçalho não se mexe): sol = normal, lua = suave. */
 export default function BotaoBrilho() {
   const [brilho, alternar] = useBrilho();
   const suave = brilho === "suave";
@@ -13,7 +13,6 @@ export default function BotaoBrilho() {
       ) : (
         <svg {...comum}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
       )}
-      {suave && <span>Suave</span>}
     </button>
   );
 }
