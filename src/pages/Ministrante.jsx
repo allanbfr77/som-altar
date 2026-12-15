@@ -166,7 +166,7 @@ export default function Ministrante({ uid, aparelho }) {
       </nav>
 
       {aba !== "geral" && (
-        <div className="grade-ministrante">
+        <div className={`grade-ministrante ${aba === "voz" ? "cheia" : ""}`}>
           {daAba.map((f) => (
             <CartaoFonte
               key={f.id}

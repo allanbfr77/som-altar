@@ -26,6 +26,25 @@ function IconeMicrofone({ tipo, tamanho }) {
   );
 }
 
+/** Ícone neutro de instrumentos e do som geral. */
+function IconeNeutro({ fonte }) {
+  const nome = `${fonte.id} ${fonte.nome || ""}`.toLowerCase();
+  const comum = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+  if (fonte.tipo === "geral") {
+    return (
+      <svg {...comum}><rect x="5" y="2.5" width="14" height="19" rx="2.5" /><circle cx="12" cy="14.5" r="3.8" /><circle cx="12" cy="7" r="1.4" /></svg>
+    );
+  }
+  if (/teclado|piano|key/.test(nome)) {
+    return (
+      <svg {...comum}><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M7 6v7M12 6v7M17 6v7" /><path d="M2 13h20" /></svg>
+    );
+  }
+  return (
+    <svg {...comum}><circle cx="8.5" cy="15.5" r="5" /><circle cx="8.5" cy="15.5" r="1.4" /><path d="M12 12l8-8M18 2.5l3.5 3.5" /></svg>
+  );
+}
+
 /**
  * Bloco de uma fonte (microfone, instrumento ou geral).
  * Usado pelo ministrante (escolher a fonte) e pelo operador (mapa do palco).
@@ -58,6 +77,7 @@ export default function CartaoFonte({ fonte, titulo, subtitulo, destaque, linhas
           <IconeMicrofone tipo={tipoMic} tamanho={livre || compacto ? 30 : tipoMic === "semfio" ? 40 : 34} />
         </span>
       )}
+      {!tipoMic && <span className="icone-neutro"><IconeNeutro fonte={fonte} /></span>}
       <span className="cartao-texto">
         <span className="cartao-titulo">{String(livre ? "Livre" : titulo).replace(/\//g, "/​")}</span>
         {subtitulo && <span className="cartao-sub">{subtitulo}</span>}
