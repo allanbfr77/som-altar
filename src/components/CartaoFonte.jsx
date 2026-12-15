@@ -86,7 +86,7 @@ export default function CartaoFonte({ fonte, titulo, subtitulo, destaque, linhas
           <span key={i} className={`cartao-linha ${l.classe || ""}`}>{l.texto}</span>
         ))}
       </span>
-      {destaque && <span className="cartao-estrela" role="img" aria-label="Microfone do ministrante">★</span>}
+      {destaque && <span className="cartao-estrela" role="img" aria-label="Microfone do ministrante">★ <small>Ministrante</small></span>}
     </button>
   );
 }

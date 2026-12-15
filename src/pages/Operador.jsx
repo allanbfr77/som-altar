@@ -11,6 +11,7 @@ import { estaExpirado, deveSumir, rotuloPedido } from "../domain/pedidos.js";
 import { estaOnline } from "../domain/presenca.js";
 import CartaoFonte from "../components/CartaoFonte.jsx";
 import AlertaTela from "../components/AlertaTela.jsx";
+import BotaoBrilho from "../components/BotaoBrilho.jsx";
 import Indicadores from "../components/Indicadores.jsx";
 import PrepararCulto from "./PrepararCulto.jsx";
 import Configuracao from "./Configuracao.jsx";
@@ -153,6 +154,7 @@ export default function Operador({ uid, aparelho }) {
         <Indicadores papel="Operador" conectado={conectado} outroOnline={ministranteOnline} outroRotulo="Ministrante" />
         <span className="culto">{sessao.nomeCulto}</span>
         <div className="topo-acoes">
+          <BotaoBrilho />
           <button type="button" className="link" onClick={() => setTela("preparar")}>Culto</button>
           <button type="button" className={`link ${pendentes ? "destaque-link" : ""}`} onClick={() => setTela("config")}>
             {pendentes ? `Configuração (${pendentes} aguardando)` : "Configuração"}

@@ -133,7 +133,10 @@ input:focus, select:focus { outline: none; border-color: var(--texto); box-shado
 .cartao-texto { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; max-width: 100%; }
 .cartao-titulo { font-family: var(--mono); font-size: clamp(15px, 4.4vw, 20px); font-weight: 700; line-height: 1.15; text-transform: uppercase; letter-spacing: .02em; }
 .cartao-sub { font-size: 11px; color: var(--texto-suave); line-height: 1.3; }
-.cartao-estrela { position: absolute; top: 10px; right: 14px; font-size: 16px; line-height: 1; color: #fff; }
+.cartao-estrela { position: absolute; top: 9px; right: 12px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 6px; border-radius: 999px; background: var(--texto); color: #0a0a0a; font-size: 12px; line-height: 1; }
+.cartao-estrela small { font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.mapa .cartao-estrela { top: 6px; right: 6px; padding: 3px 6px; }
+.mapa .cartao-estrela small { font-size: 8px; }
 .cartao.sem-orbe { overflow-wrap: normal; }
 .cartao.sem-orbe .cartao-titulo { font-size: clamp(13px, 3.9vw, 18px); }
 .cartao.selecionado { border-color: var(--texto); }
@@ -307,6 +310,16 @@ details.ajuda { padding: 4px 2px; } details.ajuda summary { min-height: 44px; di
 .limpar-historico { align-self: flex-start; }
 .secao-titulo { margin: 12px 0 4px; font-size: 10px; color: var(--texto-suave); }
 .configuracao .abas { border-radius: 30px; }
+
+/* ---------- brilho suave (ambiente escuro) ---------- */
+.link.brilho.ligado { color: #0a0a0a; background: var(--texto); text-decoration: none; padding: 10px 12px; }
+html[data-brilho="suave"] .orbe { box-shadow: inset 0 -6px 12px #0006, inset 0 2px 2px #fff6, 0 4px 10px -6px var(--k); filter: brightness(.82) saturate(.85); }
+html[data-brilho="suave"] .grade-ministrante .cartao.em-uso .orbe::before { display: none; }
+html[data-brilho="suave"] .cartao.livre .orbe { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--k) 45%, #333); filter: none; }
+html[data-brilho="suave"] .cartao.operador.aceso { box-shadow: 0 4px 0 #5c0b10, 0 0 0 1px var(--acento); }
+html[data-brilho="suave"] .cartao.operador.microfonia-ativa { box-shadow: 0 4px 0 #6e0a10, 0 0 0 2px #fff; }
+html[data-brilho="suave"] .geral .botao-microfonia::before { display: none; }
+html[data-brilho="suave"] .linha .bolinha { box-shadow: none; }
 
 /* ===== responsivo ===== */
 @media (min-width: 700px) {
