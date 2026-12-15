@@ -11,7 +11,8 @@ describe("brilho suave", () => {
   it("alterna o modo, marca o <html> e salva no aparelho", () => {
     render(<BotaoBrilho />);
     expect(document.documentElement.dataset.brilho).toBe("normal");
-    fireEvent.click(screen.getByRole("button", { name: "Brilho forte" }));
+    expect(screen.getByRole("button", { name: "Brilho suave" })).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(screen.getByRole("button", { name: "Brilho suave" }));
     expect(document.documentElement.dataset.brilho).toBe("suave");
     expect(localStorage.getItem("som-altar:brilho")).toBe("suave");
     expect(screen.getByRole("button", { name: "Brilho suave" })).toHaveAttribute("aria-pressed", "true");

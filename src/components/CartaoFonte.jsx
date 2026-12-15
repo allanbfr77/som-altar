@@ -50,7 +50,7 @@ function IconeNeutro({ fonte }) {
  * Usado pelo ministrante (escolher a fonte) e pelo operador (mapa do palco).
  * nivel: 0..1, preenche o medidor de pontos (intensidade do pedido ativo).
  */
-export default function CartaoFonte({ fonte, titulo, subtitulo, destaque, linhas = [], aceso = true, classe = "", nivel = 0, onClick, disabled }) {
+export default function CartaoFonte({ fonte, titulo, subtitulo, destaque, linhas = [], aceso = true, classe = "", nivel = 0, largura, onClick, disabled }) {
   const [tocando, setTocando] = useState(false);
   const tipoMic = tipoMicrofone(fonte);
   const livre = tipoMic && (titulo === "—" || !titulo);
@@ -64,7 +64,7 @@ export default function CartaoFonte({ fonte, titulo, subtitulo, destaque, linhas
         "cartao", aceso ? "aceso" : "apagado", tocando ? "tocando" : "",
         tipoMic ? "microfone" : "sem-orbe", tipoMic ? (livre ? "livre" : "em-uso") : "", classe,
       ].filter(Boolean).join(" ")}
-      style={{ "--k": fonte.cor, "--w": `${Math.round(Math.min(1, Math.max(0, nivel)) * 100)}%` }}
+      style={{ ...(largura ? { gridColumn: `span ${largura}` } : {}), "--k": fonte.cor, "--w": `${Math.round(Math.min(1, Math.max(0, nivel)) * 100)}%` }}
       onClick={onClick}
       onPointerDown={() => !disabled && setTocando(true)}
       onPointerUp={soltar}

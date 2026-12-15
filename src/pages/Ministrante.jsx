@@ -121,6 +121,12 @@ export default function Ministrante({ uid, aparelho }) {
   const nomeDe = (f) => (f.tipo === "voz" ? sessao.atribuicoes?.[f.id] || "—" : f.nome);
   const daAba = fontes.filter((f) => f.ativa !== false && f.tipo === aba);
   const geral = fontes.find((f) => f.tipo === "geral");
+  // Na aba Vozes o bloco em uso ocupa 2 colunas; se o último deixar um buraco na linha, ele estica até o fim.
+  const COLUNAS = 3;
+  const larguras = daAba.map((f) => (aba === "voz" && nomeDe(f) !== "—" ? 2 : 1));
+  let usadas = 0;
+  larguras.forEach((l) => { usadas = (usadas % COLUNAS) + l > COLUNAS ? l : (usadas % COLUNAS) + l; });
+  const sobra = daAba.length ? (COLUNAS - (usadas % COLUNAS)) % COLUNAS : 0;
 
   return (
     <main className="tela ministrante">
@@ -136,7 +142,7 @@ export default function Ministrante({ uid, aparelho }) {
 
       <section className={`titulo-bloco ${aba === "voz" ? "" : "simples"}`}>
         <h1 className="titulo-doto">{ABAS.find((a) => a.id === aba)?.nome || ABAS.find((a) => a.id === aba)?.rotulo}</h1>
-        <p className={`estado-op ${operadorOnline ? "on" : "off"}`}>
+        <p className={`estado-op ${operadorOnline ? "on" : "off"}`} role={operadorOnline ? undefined : "alert"}>
           <i aria-hidden="true" />
           <span>{operadorOnline ? "Operador online" : "Operador offline"}</span>
         </p>
@@ -168,7 +174,7 @@ export default function Ministrante({ uid, aparelho }) {
 
       {aba !== "geral" && (
         <div className={`grade-ministrante ${aba === "voz" ? "cheia" : ""}`}>
-          {daAba.map((f) => (
+          {daAba.map((f, i) => (
             <CartaoFonte
               key={f.id}
               fonte={f}
@@ -177,7 +183,8 @@ export default function Ministrante({ uid, aparelho }) {
               destaque={f.id === sessao.ministranteFonteId}
               linhas={linhasDaFonte(pedidos, f.id, agora)}
               nivel={nivelDaFonte(pedidos, f.id, agora)}
-              classe={selecionada === f.id ? "selecionado" : ""}
+              classe={`${selecionada === f.id ? "selecionado" : ""} ${i === daAba.length - 1 && sobra ? "fecha-linha" : ""}`}
+              largura={i === daAba.length - 1 && sobra ? larguras[i] + sobra : undefined}
               disabled={!conectado}
               onClick={() => setSelecionada(f.id)}
             />
