@@ -4,6 +4,7 @@ import { render, screen, act, fireEvent } from "@testing-library/react";
 let cbAparelho;
 vi.mock("../../src/firebase.js", () => ({
   garantirLogin: vi.fn(async () => "u1"),
+  renovarLogin: vi.fn(async () => "u2"),
   agoraServidor: () => Date.now(),
 }));
 vi.mock("../../src/services/aparelhos.js", () => ({
@@ -21,6 +22,7 @@ vi.mock("../../src/hooks/useWakeLock.js", () => ({ useWakeLock: () => {} }));
 
 import App from "../../src/App.jsx";
 import { registrarAparelho, ativarOperador } from "../../src/services/aparelhos.js";
+import { renovarLogin } from "../../src/firebase.js";
 
 async function montar() {
   render(<App />);
@@ -107,5 +109,38 @@ describe("App", () => {
     fireEvent.change(screen.getByLabelText("Código de ativação (opcional)"), { target: { value: "4321" } });
     await act(async () => fireEvent.click(screen.getByText("Ativar")));
     expect(ativarOperador).toHaveBeenCalledWith({ nome: "Alan", codigo: "4321" });
+  });
+
+  const negada = () => Object.assign(new Error("negado"), { code: "permission-denied" });
+  async function ativarComo(codigo) {
+    await montar();
+    emitir(null);
+    fireEvent.click(screen.getByText("Sou o operador"));
+    fireEvent.change(screen.getByLabelText("Seu nome"), { target: { value: "Alan" } });
+    fireEvent.change(screen.getByLabelText("Código de ativação (opcional)"), { target: { value: codigo } });
+    await act(async () => fireEvent.click(screen.getByText("Ativar")));
+  }
+
+  it("ativação negada por permissão tenta de novo com identidade nova", async () => {
+    ativarOperador.mockRejectedValueOnce(negada());
+    await ativarComo("3387");
+    expect(renovarLogin).toHaveBeenCalledTimes(1);
+    expect(ativarOperador).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText("Código inválido.")).not.toBeInTheDocument();
+  });
+
+  it("se a segunda tentativa também for negada, mostra Código inválido", async () => {
+    ativarOperador.mockRejectedValueOnce(negada()).mockRejectedValueOnce(negada());
+    await ativarComo("0000");
+    expect(renovarLogin).toHaveBeenCalledTimes(1);
+    expect(ativarOperador).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("Código inválido.")).toBeInTheDocument();
+  });
+
+  it("falha de rede não renova a identidade", async () => {
+    ativarOperador.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "unavailable" }));
+    await ativarComo("3387");
+    expect(renovarLogin).not.toHaveBeenCalled();
+    expect(screen.getByText(/Não foi possível enviar \(unavailable\)/)).toBeInTheDocument();
   });
 });

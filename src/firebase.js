@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, signInAnonymously, connectAuthEmulator, onAuthStateChanged } from "firebase/auth";
+import { getAuth, signInAnonymously, signOut, connectAuthEmulator, onAuthStateChanged } from "firebase/auth";
 import { initializeFirestore, connectFirestoreEmulator } from "firebase/firestore";
 
 const env = import.meta.env;
@@ -27,6 +27,13 @@ if (usarEmulador) {
 export async function garantirLogin() {
   await auth.authStateReady();
   if (auth.currentUser) return auth.currentUser.uid;
+  const cred = await signInAnonymously(auth);
+  return cred.user.uid;
+}
+
+/** Troca a identidade anônima por uma nova (novo uid) e devolve o uid. */
+export async function renovarLogin() {
+  await signOut(auth);
   const cred = await signInAnonymously(auth);
   return cred.user.uid;
 }

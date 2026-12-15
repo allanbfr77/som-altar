@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { registrarAparelho, ativarOperador } from "../services/aparelhos.js";
+import { renovarLogin } from "../firebase.js";
 
 /**
  * erroGlobal/onErro vêm do App: a ativação com código errado troca a tela
  * ("Confirmando acesso…") antes de o servidor recusar, desmontando esta tela.
  */
-export default function Entrada({ erroGlobal = "", onErro = () => {} }) {
+export default function Entrada({ erroGlobal = "", onErro = () => {}, recarregar = () => window.location.reload() }) {
   const [papel, setPapel] = useState(null);
   const [nome, setNome] = useState("");
   const [codigo, setCodigo] = useState("");
@@ -18,18 +19,34 @@ export default function Entrada({ erroGlobal = "", onErro = () => {} }) {
     setErro("");
     onErro("");
     setEnviando(true);
-    try {
-      if (papel === "operador" && codigo.trim()) await ativarOperador({ nome: nome.trim(), codigo: codigo.trim() });
-      else await registrarAparelho({ papel, nome: nome.trim() });
-    } catch (e) {
+    const ativando = papel === "operador" && codigo.trim();
+    const falhar = (e) => {
       console.error("[entrada] falha ao registrar/ativar:", e?.code, e?.message);
-      const ativando = papel === "operador" && codigo.trim();
       // "Código inválido" só quando o servidor recusou por permissão; outras falhas mostram o motivo.
       const msg = ativando && (!e?.code || e.code === "permission-denied")
         ? "Código inválido."
         : `Não foi possível enviar${e?.code ? ` (${e.code})` : ""}. Verifique a conexão.`;
       setErro(msg);
       onErro(msg);
+    };
+    try {
+      if (ativando) await ativarOperador({ nome: nome.trim(), codigo: codigo.trim() });
+      else await registrarAparelho({ papel, nome: nome.trim() });
+    } catch (e) {
+      if (ativando && e?.code === "permission-denied") {
+        // Este aparelho pode ter um registro de ativação antigo (a regra só permite um por uid):
+        // tenta uma vez com uma identidade nova. Se o código estiver errado, falha de novo.
+        try {
+          await renovarLogin();
+          await ativarOperador({ nome: nome.trim(), codigo: codigo.trim() });
+          recarregar();
+          return;
+        } catch (e2) {
+          falhar(e2);
+        }
+      } else {
+        falhar(e);
+      }
     } finally {
       setEnviando(false);
     }
